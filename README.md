@@ -9,6 +9,10 @@ Người dùng nhập chiều cao, cân nặng, mục tiêu → hệ thống **t
 ## 1. Cài đặt và chạy (làm 1 lần)
 
 Cần cài sẵn: [Node.js](https://nodejs.org) bản **20 trở lên** (LTS), [Git](https://git-scm.com), Visual Studio Code.
+Kiểm tra: mở Terminal gõ `node -v` (phải ra v20 trở lên) và `git --version`.
+
+> **Repo này để Private:** gửi tên GitHub của bạn cho nhóm trưởng để được mời, rồi mở email (hoặc https://github.com/notifications) bấm **Accept invitation**. Chưa nhận lời mời thì clone sẽ báo *"Repository not found"*.
+> Lần đầu clone có thể hiện cửa sổ **đăng nhập GitHub**, chọn *Sign in with your browser* và đăng nhập tài khoản đã được mời.
 
 Mở **Terminal trong VS Code** (Ctrl + `) rồi chạy lần lượt:
 
@@ -25,7 +29,7 @@ copy .env.example .env
 
 Mở file `.env` vừa tạo, điền:
 - `SESSION_SECRET`: gõ chuỗi lung tung bất kỳ.
-- `GEMINI_API_KEY`: xem mục 2.
+- `GEMINI_API_KEY`: **mỗi người tự tạo key riêng** (miễn phí), xem mục 2. Chưa có key thì web vẫn chạy, chỉ các chức năng AI báo lỗi.
 - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`: tự đặt tài khoản Admin cho máy mình.
 - `GOOGLE_CLIENT_ID`: xin nhóm trưởng (xem mục 2). Để trống thì chỉ đăng nhập bằng email.
 
@@ -95,7 +99,7 @@ src/
 ├── db/
 │   ├── schema.sql          Các bảng CSDL (ghi rõ ai phụ trách bảng nào)
 │   ├── index.js            Kết nối SQLite dùng chung
-│   ├── seed.js             Dữ liệu mẫu: 12 món ăn + tài khoản Admin
+│   ├── seed.js             Dữ liệu mẫu: 12 món ăn + tài khoản mẫu + Admin từ .env
 │   ├── sessionStore.js     Lưu phiên đăng nhập
 │   └── reset.js            npm run reset-db
 ├── middleware/auth.js      requireLogin, requireRole, setFlash
@@ -184,9 +188,34 @@ git commit -m "Người 2: tính BMI và calo"
 git push -u origin nguoi2-bmi
 ```
 
-Lên GitHub tạo **Pull Request** vào `main`, nhóm trưởng xem rồi gộp. Trước khi làm tiếp mỗi ngày nhớ `git pull` nhánh `main` về.
+Lên GitHub tạo **Pull Request** vào `main`, nhóm trưởng xem rồi gộp.
+
+**Mỗi ngày trước khi code**, lấy code mới nhất của cả nhóm về nhánh của mình:
+
+```powershell
+git checkout main
+git pull
+npm install
+git checkout nguoi2-bmi
+git merge main
+```
+
+(`npm install` để cài thư viện mới nếu có người vừa thêm. Không có gì mới thì lệnh chạy rất nhanh.)
 
 Quy tắc: chỉ sửa file của mình; muốn sửa file dùng chung (`server.js`, `schema.sql`, `head.ejs`, `style.css` phần trên) thì báo nhóm trưởng.
+
+## 8. Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `Repository not found` khi clone | Chưa được mời vào repo hoặc chưa bấm Accept invitation, hoặc đang đăng nhập Git bằng tài khoản khác |
+| `running scripts is disabled` | Dùng `npm.cmd install`, `npm.cmd run dev` |
+| `'node' is not recognized` | Chưa cài Node.js, hoặc cài xong chưa mở lại VS Code |
+| `npm install` lỗi ở `better-sqlite3` | Node.js quá cũ, cài lại bản LTS mới nhất rồi xóa thư mục `node_modules` và chạy lại `npm install` |
+| `Cổng 3000 đang bị dùng` | Web đang chạy ở cửa sổ Terminal khác, tắt nó (`Ctrl + C`) rồi chạy lại |
+| `Cannot find module ...` sau khi `git pull` | Chạy `npm install` |
+| Lỗi CSDL kiểu `no such column` / `no such table` | Có người vừa sửa `schema.sql`: tắt web, chạy `npm run reset-db`, rồi `npm run dev` |
+| Chức năng AI báo *Chưa cấu hình GEMINI_API_KEY* | Điền key vào `.env` (mục 2), lưu file, web tự khởi động lại |
 
 ---
 
