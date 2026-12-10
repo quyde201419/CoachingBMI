@@ -1,0 +1,50 @@
+<%- include('../partials/head') %>
+
+<div class="container">
+  <div class="auth-wrap">
+    <aside class="auth-side">
+      <div>
+        <h2>Chào mừng bạn quay lại 👋</h2>
+        <p>Tiếp tục hành trình ăn uống lành mạnh cùng CoachingBMI.</p>
+      </div>
+      <ul class="auth-points">
+        <li>Xem lại thực đơn 7 ngày của bạn</li>
+        <li>Đổi món bằng AI chỉ với 1 chạm</li>
+        <li>Hỏi trợ lý AI bất cứ lúc nào</li>
+      </ul>
+    </aside>
+
+    <section class="auth-form">
+      <h1>Đăng nhập</h1>
+      <p class="lead">Nhập email và mật khẩu để tiếp tục.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error" style="margin: 0 0 20px"><span><%= error %></span></div>
+      <% } %>
+
+      <%- include('../partials/google-button', { text: 'signin_with' }) %>
+
+      <form action="/auth/login" method="post" novalidate>
+        <input type="hidden" name="returnUrl" value="<%= values.returnUrl %>" />
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email" value="<%= values.email || '' %>"
+                 placeholder="ban@email.com" autocomplete="email" required autofocus />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Mật khẩu</label>
+          <input class="form-control" type="password" id="password" name="password"
+                 autocomplete="current-password" required />
+        </div>
+        <div class="form-group">
+          <label class="form-check"><input type="checkbox" name="remember" /> Ghi nhớ đăng nhập</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Đăng nhập</button>
+      </form>
+
+      <p class="auth-switch">Chưa có tài khoản? <a href="/auth/register">Đăng ký miễn phí</a></p>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

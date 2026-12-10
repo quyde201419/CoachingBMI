@@ -1,0 +1,84 @@
+<%
+  const user = locals.currentUser;
+  const isAdmin = user && user.role === 'admin';
+  const path = locals.currentPath || '/';
+  const active = (prefix) => (prefix === '/' ? path === '/' : path.startsWith(prefix)) ? 'active' : '';
+%>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= locals.title ? title + ' - CoachingBMI' : 'CoachingBMI' %></title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a href="/" class="brand" aria-label="CoachingBMI - Trang chủ">
+        <img src="/img/logo.svg" alt="" width="38" height="38" />
+        <span class="brand-text">Coaching<span>BMI</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" data-nav-toggle>
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-menu" data-nav-menu>
+        <ul class="nav-links">
+          <li><a class="<%= active('/health/bmi') %>" href="/health/bmi">Tính BMI</a></li>
+          <% if (user && !isAdmin) { %>
+            <li><a class="<%= active('/health/profile') %>" href="/health/profile">Hồ sơ</a></li>
+            <li class="dropdown">
+              <button type="button" class="<%= active('/menu') %>" data-dropdown>Thực đơn
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <ul class="dropdown-menu">
+                <li><a href="/menu/create">Tạo thực đơn bằng AI</a></li>
+                <li><a href="/menu">Thực đơn hiện tại</a></li>
+                <li><a href="/menu/history">Lịch sử thực đơn</a></li>
+              </ul>
+            </li>
+            <li><a class="<%= active('/health/weight') %>" href="/health/weight">Cân nặng</a></li>
+            <li><a class="<%= active('/chat') %>" href="/chat">Trợ lý AI</a></li>
+          <% } else if (!user) { %>
+            <li><a href="/#tinh-nang">Tính năng</a></li>
+            <li><a href="/#cach-hoat-dong">Cách hoạt động</a></li>
+          <% } %>
+          <% if (isAdmin) { %>
+            <li><a class="<%= path === '/admin' ? 'active' : '' %>" href="/admin">Thống kê</a></li>
+            <li><a class="<%= active('/admin/users') %>" href="/admin/users">Người dùng</a></li>
+            <li><a class="<%= active('/admin/foods') %>" href="/admin/foods">Món ăn</a></li>
+            <li><a class="<%= active('/ai-test') %>" href="/ai-test">Kiểm tra AI</a></li>
+          <% } %>
+        </ul>
+
+        <div class="nav-actions">
+          <% if (user) { %>
+            <span class="nav-hello">Xin chào, <strong><%= user.full_name %></strong></span>
+            <form action="/auth/logout" method="post">
+              <button type="submit" class="btn btn-ghost btn-sm">Đăng xuất</button>
+            </form>
+          <% } else { %>
+            <a href="/auth/login" class="nav-login">Đăng nhập</a>
+            <a href="/auth/register" class="btn btn-primary btn-sm">Tạo tài khoản</a>
+          <% } %>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <% if (locals.flash) { %>
+    <div class="container">
+      <div class="alert alert-<%= flash.type %>" role="alert" data-alert>
+        <span><%= flash.message %></span>
+        <button type="button" aria-label="Đóng" data-alert-close>&times;</button>
+      </div>
+    </div>
+  <% } %>
+
+  <main class="site-main">

@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Kiểm tra kết nối Gemini</h1>
+    <p>Gửi thử một câu hỏi để kiểm tra API key và model trong file .env đã đúng chưa.</p>
+  </div>
+
+  <div class="card">
+    <form action="/ai-test" method="post" data-loading="Đang hỏi AI...">
+      <div class="form-group">
+        <label class="form-label" for="prompt">Câu hỏi</label>
+        <input class="form-control" id="prompt" name="prompt" value="<%= prompt %>" />
+      </div>
+      <button type="submit" class="btn btn-green">Gửi cho AI</button>
+    </form>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error" style="margin-top: 20px"><span><%= error %></span></div>
+  <% } %>
+  <% if (answer) { %>
+    <div class="card">
+      <h3>Câu trả lời</h3>
+      <div class="ai-answer"><%= answer %></div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

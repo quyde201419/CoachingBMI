@@ -1,0 +1,67 @@
+<%- include('../partials/head') %>
+<%
+  const field = (name) => errors[name] ? 'form-control is-invalid' : 'form-control';
+  const err = (name) => errors[name] ? `<span class="form-error">${errors[name]}</span>` : '';
+%>
+
+<div class="container">
+  <div class="auth-wrap">
+    <aside class="auth-side">
+      <div>
+        <h2>Ăn đúng, sống khỏe cùng AI</h2>
+        <p>Tạo tài khoản miễn phí để nhận thực đơn 7 ngày dành riêng cho bạn.</p>
+      </div>
+      <ul class="auth-points">
+        <li>Tính BMI và calo theo công thức chuẩn</li>
+        <li>Thực đơn 7 ngày đúng mục tiêu, hợp khẩu vị</li>
+        <li>Trợ lý AI Agent hỗ trợ bằng tiếng Việt</li>
+      </ul>
+    </aside>
+
+    <section class="auth-form">
+      <h1>Tạo tài khoản</h1>
+      <p class="lead">Chỉ mất chưa đến 1 phút.</p>
+
+      <%- include('../partials/google-button', { text: 'signup_with' }) %>
+
+      <form action="/auth/register" method="post" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="fullName">Họ tên</label>
+          <input class="<%= field('fullName') %>" id="fullName" name="fullName" value="<%= values.fullName || '' %>"
+                 autocomplete="name" maxlength="100" required autofocus />
+          <%- err('fullName') %>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="<%= field('email') %>" type="email" id="email" name="email" value="<%= values.email || '' %>"
+                 placeholder="ban@email.com" autocomplete="email" required />
+          <%- err('email') %>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="password">Mật khẩu</label>
+            <input class="<%= field('password') %>" type="password" id="password" name="password"
+                   autocomplete="new-password" minlength="6" required />
+            <%- err('password') %>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Nhập lại mật khẩu</label>
+            <input class="<%= field('confirmPassword') %>" type="password" id="confirmPassword" name="confirmPassword"
+                   autocomplete="new-password" required />
+            <%- err('confirmPassword') %>
+          </div>
+        </div>
+        <ul class="pw-rules" data-pw-rules>
+          <li data-rule="length">Ít nhất 6 ký tự</li>
+          <li data-rule="special">Có ký tự đặc biệt, ví dụ @ ! # $ %</li>
+          <li data-rule="match">Hai mật khẩu khớp nhau</li>
+        </ul>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Đăng ký</button>
+      </form>
+
+      <p class="auth-switch">Đã có tài khoản? <a href="/auth/login">Đăng nhập</a></p>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

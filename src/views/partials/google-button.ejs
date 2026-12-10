@@ -1,0 +1,22 @@
+<%# Nút "Đăng nhập với Google". Dùng: include('../partials/google-button', { text: 'signin_with' | 'signup_with' })
+    Tự ẩn nếu chưa có GOOGLE_CLIENT_ID trong .env %>
+<% if (locals.googleClientId) { %>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <div id="g_id_onload"
+       data-client_id="<%= googleClientId %>"
+       data-login_uri="<%= googleLoginUri %>"
+       data-auto_prompt="false"
+       data-ux_mode="popup"></div>
+  <div class="google-btn">
+    <div class="g_id_signin"
+         data-type="standard"
+         data-theme="outline"
+         data-size="large"
+         data-shape="rectangular"
+         data-text="<%= locals.text || 'signin_with' %>"
+         data-logo_alignment="center"
+         data-locale="vi"
+         data-width="360"></div>
+  </div>
+  <div class="divider"><span>hoặc dùng email</span></div>
+<% } %>

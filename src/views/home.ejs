@@ -1,0 +1,178 @@
+<%- include('partials/head') %>
+<% const loggedIn = !!locals.currentUser; %>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="kicker"><span class="kicker-dot"></span>Trợ lý dinh dưỡng có AI Agent</p>
+
+      <h1 class="hero-title">
+        Ăn đúng mục tiêu,<br />
+        <span class="hl">AI lo thực đơn</span>
+      </h1>
+
+      <p class="hero-lead">
+        Nhập chiều cao, cân nặng và mục tiêu của bạn. Hệ thống tính BMI, lượng calo mỗi ngày,
+        rồi AI gợi ý thực đơn 7 ngày với món ăn quen thuộc của người Việt.
+      </p>
+
+      <div class="hero-actions">
+        <a href="<%= loggedIn ? '/menu/create' : '/auth/register' %>" class="btn btn-primary btn-lg">
+          <%= loggedIn ? 'Tạo thực đơn' : 'Bắt đầu miễn phí' %>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="/health/bmi" class="btn btn-outline btn-lg">Tính BMI ngay</a>
+      </div>
+
+      <dl class="hero-facts">
+        <div><dt>7 ngày</dt><dd>thực đơn đầy đủ</dd></div>
+        <div><dt>4 bữa</dt><dd>sáng, trưa, tối, phụ</dd></div>
+        <div><dt>BMI</dt><dd>theo chuẩn châu Á</dd></div>
+      </dl>
+    </div>
+
+    <!-- Bảng theo dõi minh họa -->
+    <div class="hero-visual" aria-hidden="true">
+      <div class="dash">
+        <div class="dash-head">
+          <div>
+            <small>Ví dụ minh họa · Thứ Hai</small>
+            <b>Mục tiêu: Giảm cân</b>
+          </div>
+          <span class="chip">BMI 21.4 · Bình thường</span>
+        </div>
+
+        <div class="dash-body">
+          <div class="ring">
+            <svg viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="60" fill="none" stroke="#eef3f2" stroke-width="12" />
+              <circle cx="70" cy="70" r="60" fill="none" stroke="#0d9488" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="290 377" />
+            </svg>
+            <div class="ring-label"><b>1.270</b><small>/ 1.650 kcal</small></div>
+          </div>
+          <ul class="macros">
+            <li>
+              <div class="macro-top"><span>Chất đạm</span><b>68 / 95g</b></div>
+              <div class="bar"><i style="width:72%; background:#0d9488"></i></div>
+            </li>
+            <li>
+              <div class="macro-top"><span>Tinh bột</span><b>150 / 190g</b></div>
+              <div class="bar"><i style="width:79%; background:#f4a300"></i></div>
+            </li>
+            <li>
+              <div class="macro-top"><span>Chất béo</span><b>31 / 50g</b></div>
+              <div class="bar"><i style="width:62%; background:#0b1f2a"></i></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="week">
+          <span class="on">T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+        </div>
+
+        <ul class="meals">
+          <li>
+            <span class="meal-ico">🥣</span>
+            <div class="meal-info"><small>Bữa sáng</small><p>Yến mạch nấu sữa, chuối</p></div>
+            <span class="meal-kcal">420 kcal</span>
+          </li>
+          <li>
+            <span class="meal-ico">🍱</span>
+            <div class="meal-info"><small>Bữa trưa</small><p>Cơm gạo lứt, ức gà áp chảo</p></div>
+            <span class="meal-kcal">610 kcal</span>
+          </li>
+          <li class="todo">
+            <span class="meal-ico">🍲</span>
+            <div class="meal-info"><small>Bữa tối</small><p>Canh chua cá lóc, cơm</p></div>
+            <span class="meal-kcal">520 kcal</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="agent-bubble">
+        <span class="agent-avatar">AI</span>
+        <p>Mình đã đổi <b>bún bò</b> sang <b>phở gà</b> cho bữa tối, vẫn giữ khoảng 520 kcal nhé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TÍNH NĂNG ================= -->
+<section class="section" id="tinh-nang">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Tính năng</span>
+      <h2>Tính toán bằng công thức, gợi ý bằng AI</h2>
+      <p>Những con số quan trọng được tính chính xác bằng code. Phần sáng tạo món ăn để AI đảm nhận.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature">
+        <div class="feature-icon bg-green-soft">📏</div>
+        <h3>BMI &amp; calo mỗi ngày</h3>
+        <p>Công thức Mifflin–St Jeor, phân loại BMI theo chuẩn châu Á.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon bg-orange-soft">🗓️</div>
+        <h3>Thực đơn 7 ngày</h3>
+        <p>Đủ 4 bữa, đúng calo mục tiêu, tránh món bạn dị ứng.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon bg-green-soft">🔁</div>
+        <h3>Đổi món nhanh</h3>
+        <p>Không hợp khẩu vị? AI đề xuất món khác có calo tương đương.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon bg-orange-soft">💬</div>
+        <h3>Trợ lý AI Agent</h3>
+        <p>Hỏi bằng tiếng Việt, AI tự tra món, tính calo, ghi cân nặng.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CÁCH HOẠT ĐỘNG ================= -->
+<section class="section section-soft" id="cach-hoat-dong">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Cách hoạt động</span>
+      <h2>Từ chỉ số cơ thể đến bữa ăn</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">Bước 01</span>
+        <h3>Nhập chỉ số</h3>
+        <p>Chiều cao, cân nặng, tuổi, mức vận động và mục tiêu giảm, giữ hay tăng cân.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">Bước 02</span>
+        <h3>Tính lượng calo</h3>
+        <p>BMI, TDEE và calo mục tiêu được tính bằng công thức, minh bạch từng bước.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">Bước 03</span>
+        <h3>Nhận thực đơn</h3>
+        <p>AI lên thực đơn 7 ngày, bạn xem dinh dưỡng từng bữa và đổi món khi cần.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>Bắt đầu tuần ăn uống mới</h2>
+        <p>Tạo tài khoản và nhận thực đơn 7 ngày đầu tiên.</p>
+      </div>
+      <a href="<%= loggedIn ? '/menu/create' : '/auth/register' %>" class="btn btn-accent btn-lg">
+        <%= loggedIn ? 'Tạo thực đơn' : 'Tạo tài khoản' %>
+      </a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

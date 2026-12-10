@@ -1,0 +1,41 @@
+{
+  "name": "coachingbmi",
+  "version": "1.0.0",
+  "description": "Website tư vấn dinh dưỡng và lên thực đơn 7 ngày bằng AI - Nhóm 4",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "dev": "nodemon",
+    "start": "node src/server.js",
+    "reset-db": "node src/db/reset.js"
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src",
+      ".env"
+    ],
+    "ext": "js,json,sql",
+    "exec": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quyde201419/CoachingBMI.git"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "google-auth-library": "^11.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

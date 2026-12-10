@@ -1,0 +1,18 @@
+# Thư viện (cài lại bằng npm install)
+node_modules/
+
+# Cấu hình riêng từng máy - chứa API key, KHÔNG đẩy lên GitHub
+.env
+
+# CSDL SQLite cục bộ của từng máy
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Linh tinh
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
