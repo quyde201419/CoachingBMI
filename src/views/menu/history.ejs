@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+
+<div class="container page">
+  <div class="page-head page-head-row">
+    <div>
+      <h1>Lịch sử thực đơn</h1>
+      <p>Các thực đơn bạn đã tạo, mới nhất ở trên.</p>
+    </div>
+    <div class="page-actions">
+      <a href="/menu/create" class="btn btn-primary">Tạo thực đơn mới</a>
+    </div>
+  </div>
+
+  <% if (!plans.length) { %>
+    <div class="card">
+      <p class="text-muted" style="margin: 0">Bạn chưa tạo thực đơn nào.</p>
+    </div>
+  <% } else { %>
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Ngày tạo</th><th>Calo mục tiêu</th><th>Yêu cầu thêm</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr>
+          </thead>
+          <tbody>
+            <% plans.forEach((p) => { %>
+              <tr>
+                <td><%= p.createdAt %></td>
+                <td><%= p.target_calories %> kcal</td>
+                <td><%= p.extra_request || '—' %></td>
+                <td><% if (p.is_current) { %><span class="pill-green">Đang dùng</span><% } %></td>
+                <td class="text-right"><a href="/menu/history/<%= p.id %>" class="btn btn-outline btn-sm">Xem</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+
+<div class="container page">
+  <% if (!plan) { %>
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h1>Bạn chưa có thực đơn</h1>
+      <p>Tạo thực đơn 7 ngày dựa trên hồ sơ sức khỏe và lượng calo mục tiêu của bạn.</p>
+      <a href="/menu/create" class="btn btn-primary">Tạo thực đơn phù hợp</a>
+    </div>
+  <% } else { %>
+    <div class="page-head page-head-row">
+      <div>
+        <% if (isHistory) { %>
+          <a href="/menu/history" class="back-link">&larr; Lịch sử thực đơn</a>
+        <% } %>
+        <h1><%= isHistory ? 'Thực đơn ngày ' + createdAt.split(' ')[0] : 'Thực đơn hiện tại' %></h1>
+        <p>Thực đơn 7 ngày, mỗi ngày 4 bữa.</p>
+      </div>
+      <div class="page-actions">
+        <% if (isHistory && plan.is_current) { %>
+          <span class="pill-green">Đang dùng</span>
+        <% } else if (isHistory) { %>
+          <form action="/menu/history/<%= plan.id %>/use" method="post">
+            <button type="submit" class="btn btn-primary">Dùng thực đơn này</button>
+          </form>
+        <% } else { %>
+          <a href="/menu/history" class="btn btn-outline">Lịch sử</a>
+          <a href="/menu/create" class="btn btn-primary">Tạo thực đơn mới</a>
+        <% } %>
+      </div>
+    </div>
+
+    <%- include('_plan', { plan, days, day, current, baseUrl, createdAt, mealLabels, mealTypes }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/foot') %>

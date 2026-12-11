@@ -30,9 +30,45 @@ const ACTIVITY_FACTORS = {
  *             targetCalories: number, // kcal/ngày, số nguyên
  *             warning: string|null }}
  */
+const GOAL_ADJUSTMENT = { lose: -500, maintain: 0, gain: 300 };
+const MIN_CALORIES = { female: 1200, male: 1500 };
+
+function bmiCategoryOf(bmi) {
+  if (bmi < 18.5) return 'Gầy';
+  if (bmi < 23) return 'Bình thường';
+  if (bmi < 25) return 'Thừa cân';
+  return 'Béo phì';
+}
+
 function calculate(input) {
-  // TODO (Người 2): viết phần tính toán ở đây.
-  throw new Error('UC03 chưa được cài đặt (Người 2).');
+  const heightCm = Number(input.heightCm);
+  const weightKg = Number(input.weightKg);
+  const age = Number(input.age);
+  const { gender, activityLevel, goal } = input;
+
+  const heightM = heightCm / 100;
+  const bmi = Math.round((weightKg / (heightM * heightM)) * 10) / 10;
+
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  const bmr = gender === 'female' ? base - 161 : base + 5;
+  const tdee = bmr * (ACTIVITY_FACTORS[activityLevel] ?? ACTIVITY_FACTORS.light);
+
+  let targetCalories = Math.round(tdee + (GOAL_ADJUSTMENT[goal] ?? 0));
+  let warning = null;
+  const minCalories = MIN_CALORIES[gender === 'female' ? 'female' : 'male'];
+  if (targetCalories < minCalories) {
+    targetCalories = minCalories;
+    warning = `Lượng calo tính ra thấp hơn mức an toàn, hệ thống dùng mức tối thiểu ${minCalories} kcal/ngày.`;
+  }
+
+  return {
+    bmi,
+    bmiCategory: bmiCategoryOf(bmi),
+    bmr: Math.round(bmr),
+    tdee: Math.round(tdee),
+    targetCalories,
+    warning,
+  };
 }
 
 module.exports = { calculate, ACTIVITY_FACTORS };

@@ -1,0 +1,69 @@
+<%# Phần hiển thị chung một thực đơn 7 ngày (Người 3). Dùng trong menu/current.ejs %>
+<%
+  const pct = Math.round((current.totals.calories / plan.target_calories) * 100);
+  const diff = current.totals.calories - plan.target_calories;
+  const withinTarget = Math.abs(diff) <= plan.target_calories * 0.1;
+%>
+<div class="plan-meta">
+  <span class="chip">Mục tiêu <%= plan.target_calories %> kcal/ngày</span>
+  <span class="pill-gray">Tạo lúc <%= createdAt %></span>
+  <% if (plan.extra_request) { %>
+    <span class="pill-orange">Yêu cầu: <%= plan.extra_request %></span>
+  <% } %>
+</div>
+
+<nav class="day-tabs" aria-label="Chọn ngày">
+  <% days.forEach((d) => { %>
+    <a href="<%= baseUrl %>?day=<%= d.day %>" class="<%= d.day === day ? 'on' : '' %>"
+       <%- d.day === day ? 'aria-current="page"' : '' %>>
+      Ngày <%= d.day %>
+      <small><%= d.totals.calories %> kcal</small>
+    </a>
+  <% }) %>
+</nav>
+
+<div class="card day-summary">
+  <div class="day-summary-top">
+    <div>
+      <small>Tổng ngày <%= day %></small>
+      <b><%= current.totals.calories %> <span>/ <%= plan.target_calories %> kcal</span></b>
+    </div>
+    <span class="<%= withinTarget ? 'pill-green' : 'pill-orange' %>">
+      <%= withinTarget ? 'Đạt mục tiêu' : (diff > 0 ? 'Dư ' : 'Thiếu ') + Math.abs(diff) + ' kcal' %>
+    </span>
+  </div>
+  <div class="bar"><i style="width: <%= Math.min(pct, 100) %>%; background: <%= withinTarget ? 'var(--primary)' : 'var(--accent)' %>"></i></div>
+  <ul class="macro-row">
+    <li><b><%= current.totals.protein %>g</b> chất đạm</li>
+    <li><b><%= current.totals.carbs %>g</b> tinh bột</li>
+    <li><b><%= current.totals.fat %>g</b> chất béo</li>
+  </ul>
+</div>
+
+<div class="meal-grid">
+  <% mealTypes.forEach((type) => {
+       const dishes = current.meals[type];
+       const mealKcal = Math.round(dishes.reduce((s, i) => s + i.calories, 0)); %>
+    <section class="card meal-card">
+      <header>
+        <h3><%= mealLabels[type] %></h3>
+        <span class="meal-kcal"><%= mealKcal %> kcal</span>
+      </header>
+      <ul class="dish-list">
+        <% dishes.forEach((item) => { %>
+          <li>
+            <div>
+              <p><%= item.food_name %></p>
+              <small><%= item.portion %></small>
+            </div>
+            <div class="dish-nums">
+              <b><%= Math.round(item.calories) %> kcal</b>
+              <small>Đạm <%= item.protein %>g · Tinh bột <%= item.carbs %>g · Béo <%= item.fat %>g</small>
+            </div>
+          </li>
+        <% }) %>
+        <% if (!dishes.length) { %><li class="text-muted">Chưa có món</li><% } %>
+      </ul>
+    </section>
+  <% }) %>
+</div>

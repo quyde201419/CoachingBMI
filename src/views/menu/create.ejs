@@ -1,0 +1,64 @@
+<%- include('../partials/head') %>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Tạo thực đơn phù hợp</h1>
+    <p>Hệ thống tính lượng calo từ hồ sơ của bạn, rồi AI lên thực đơn 7 ngày, mỗi ngày 4 bữa.</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error" role="alert"><span><%= error %></span></div>
+  <% } %>
+
+  <% if (!profile) { %>
+    <div class="card">
+      <h3>Bạn chưa có hồ sơ sức khỏe</h3>
+      <p class="text-muted">Cần chiều cao, cân nặng, tuổi, mức vận động và mục tiêu để tính lượng calo phù hợp trước khi tạo thực đơn.</p>
+      <a href="/health/profile" class="btn btn-primary">Cập nhật hồ sơ</a>
+    </div>
+  <% } else { %>
+    <div class="create-grid">
+      <section class="card">
+        <h3>Hồ sơ của bạn</h3>
+        <div class="profile-stats">
+          <div class="stat"><small>Calo mục tiêu</small><b><%= calc.targetCalories %></b><small>kcal/ngày</small></div>
+          <div class="stat"><small>BMI</small><b><%= calc.bmi %></b><small><%= calc.bmiCategory %></small></div>
+        </div>
+        <dl class="profile-list">
+          <div><dt>Mục tiêu</dt><dd><%= goalLabels[profile.goal] || profile.goal %></dd></div>
+          <div><dt>Chế độ ăn</dt><dd><%= profile.diet_type || 'Bình thường' %></dd></div>
+          <div><dt>Dị ứng / không ăn</dt><dd><%= profile.allergies || 'Không có' %></dd></div>
+          <div><dt>Thể trạng</dt><dd><%= profile.height_cm %> cm · <%= profile.weight_kg %> kg · <%= profile.age %> tuổi</dd></div>
+        </dl>
+        <% if (calc.warning) { %><p class="form-hint"><%= calc.warning %></p><% } %>
+        <a href="/health/profile" class="text-primary">Sửa hồ sơ</a>
+      </section>
+
+      <section class="card">
+        <h3>Yêu cầu cho thực đơn</h3>
+        <form action="/menu/create" method="post" data-loading="Đang tạo thực đơn... (30–60 giây)">
+          <fieldset class="form-group quick-options">
+            <legend class="form-label">Gợi ý nhanh</legend>
+            <% quickOptions.forEach((opt, i) => { %>
+              <label class="quick-option" for="quick<%= i %>">
+                <input type="checkbox" id="quick<%= i %>" name="quick" value="<%= opt %>" <%= quick.includes(opt) ? 'checked' : '' %> />
+                <span><%= opt %></span>
+              </label>
+            <% }) %>
+          </fieldset>
+          <div class="form-group">
+            <label class="form-label" for="extraRequest">Yêu cầu thêm (không bắt buộc)</label>
+            <textarea class="form-control" id="extraRequest" name="extraRequest" rows="3" maxlength="<%= maxLength %>"
+              placeholder="Ví dụ: không ăn cay, bữa trưa ăn ở văn phòng"><%= extraRequest %></textarea>
+          </div>
+          <% if (hasCurrent) { %>
+            <p class="form-hint">Thực đơn hiện tại sẽ được chuyển vào Lịch sử, bạn vẫn có thể dùng lại sau.</p>
+          <% } %>
+          <button type="submit" class="btn btn-primary btn-block">Tạo thực đơn 7 ngày</button>
+        </form>
+      </section>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/foot') %>
