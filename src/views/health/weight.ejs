@@ -1,0 +1,98 @@
+<%- include('../partials/head') %>
+<%
+  const field = (name) => errors[name] ? 'form-control is-invalid' : 'form-control';
+  const err = (name) => errors[name] ? `<span class="form-error">${errors[name]}</span>` : '';
+  const signed = (n) => (n > 0 ? '+' : '') + n;
+  const trendText = { good: 'Đúng hướng mục tiêu', bad: 'Chưa đúng hướng mục tiêu', flat: 'Chưa thay đổi' };
+%>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Theo dõi cân nặng</h1>
+    <p>Ghi cân nặng thường xuyên (nên cân vào buổi sáng) để xem tiến độ so với mục tiêu.</p>
+  </div>
+
+  <% if (!profile) { %>
+    <div class="alert alert-info" role="status" style="margin: 0 0 20px">
+      <span>Bạn chưa có hồ sơ sức khỏe. <a href="/health/profile">Cập nhật hồ sơ</a> để xem BMI và khoảng cân nặng hợp lý trên biểu đồ.</span>
+    </div>
+  <% } %>
+
+  <% if (stats) { %>
+    <div class="weight-stats">
+      <div class="stat"><small>Hiện tại (<%= stats.currentDate %>)</small><b><%= stats.current %> kg</b>
+        <% if (stats.bmi) { %><small>BMI <%= stats.bmi %> · <%= stats.bmiCategory %></small><% } %></div>
+      <div class="stat"><small>Lần đầu (<%= stats.firstDate %>)</small><b><%= stats.first %> kg</b><small><%= stats.count %> lần ghi</small></div>
+      <div class="stat stat-trend trend-<%= trend || 'none' %>"><small>Thay đổi</small><b><%= signed(stats.change) %> kg</b>
+        <small><%= trend ? `${trendText[trend]} (${goalLabel.toLowerCase()})` : 'So với lần ghi đầu tiên' %></small></div>
+      <div class="stat"><small>Thấp nhất / cao nhất</small><b><%= stats.min %> / <%= stats.max %></b><small>kg</small></div>
+    </div>
+  <% } %>
+
+  <div class="health-grid weight-grid">
+    <section class="card">
+      <h3>Ghi cân nặng</h3>
+      <form action="/health/weight" method="post" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="weightKg">Cân nặng (kg)</label>
+          <input class="<%= field('weightKg') %>" type="number" id="weightKg" name="weightKg" value="<%= values.weightKg || '' %>"
+                 min="<%= limits.weightKg.min %>" max="<%= limits.weightKg.max %>" step="0.1" inputmode="decimal"
+                 placeholder="<%= stats ? stats.current : 'VD: 60' %>" required autofocus />
+          <%- err('weightKg') %>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="logDate">Ngày cân</label>
+          <input class="<%= field('logDate') %>" type="date" id="logDate" name="logDate" value="<%= values.logDate %>"
+                 min="<%= minDate %>" max="<%= today %>" required />
+          <%- err('logDate') %>
+        </div>
+        <p class="form-hint">Mỗi ngày giữ 1 số: ghi lại cùng ngày sẽ thay số cũ. Lần ghi mới nhất được dùng làm cân nặng trong hồ sơ để tính calo.</p>
+        <button type="submit" class="btn btn-primary btn-block">Lưu cân nặng</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>Biểu đồ cân nặng</h3>
+      <% if (chart.weights.length < 2) { %>
+        <p class="text-muted">Cần ít nhất 2 lần ghi để vẽ biểu đồ.</p>
+      <% } else { %>
+        <div class="chart-box"><canvas id="weightChart" aria-label="Biểu đồ cân nặng theo ngày" role="img"></canvas></div>
+        <% if (chart.range) { %>
+          <p class="form-hint chart-note">Vùng xanh: cân nặng bình thường với chiều cao của bạn (<%= chart.range.min %> – <%= chart.range.max %> kg).</p>
+        <% } %>
+        <script type="application/json" id="weightChartData"><%- JSON.stringify(chart).replace(/</g, '\\u003c') %></script>
+      <% } %>
+    </section>
+  </div>
+
+  <div class="card table-card weight-table">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Ngày</th><th>Cân nặng</th><th>So với lần trước</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+        <tbody>
+          <% if (!rows.length) { %>
+            <tr><td colspan="4" class="text-muted">Chưa có lần ghi nào.</td></tr>
+          <% } %>
+          <% rows.forEach((r) => { %>
+            <tr>
+              <td><%= r.date %></td>
+              <td><b><%= r.weight_kg %> kg</b></td>
+              <td><% if (r.diff === null) { %>—<% } else { %><span class="<%= r.diff > 0 ? 'pill-orange' : r.diff < 0 ? 'pill-green' : 'pill-gray' %>"><%= signed(r.diff) %> kg</span><% } %></td>
+              <td class="text-right">
+                <form action="/health/weight/<%= r.id %>/delete" method="post" data-confirm="Xóa lần ghi ngày <%= r.date %>?">
+                  <button type="submit" class="btn btn-ghost btn-sm">Xóa</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% if (chart.weights.length >= 2) { %>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<% } %>
+<script src="/js/weight.js"></script>
+<%- include('../partials/foot') %>
