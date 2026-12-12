@@ -104,8 +104,64 @@ router.post('/bmi/save', requireRole('user'), (req, res) => {
   res.redirect('/health/profile');
 });
 
-// UC04
-router.get('/profile', requireRole('user'), comingSoon('Hồ sơ sức khỏe'));
+// ---------- UC04: Hồ sơ sức khỏe ----------
+const PROFILE_TITLE = 'Hồ sơ sức khỏe';
+const DIET_TYPES = ['Bình thường', 'Ăn chay', 'Ăn chay có trứng sữa', 'Ít tinh bột', 'Ăn kiêng ít muối', 'Ăn kiêng ít đường'];
+const MAX_ALLERGIES = 200;
+const MAX_DIET_TYPE = 50;
+
+/** "2026-12-11 15:20:00" -> "11/12/2026 15:20" */
+function formatDateTime(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(value || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : value;
+}
+
+/** Danh sách dị ứng: bỏ khoảng trắng thừa và mục trùng, nối lại bằng ", ". */
+function normalizeAllergies(text) {
+  const seen = new Set();
+  return String(text || '')
+    .split(/[,;\n]/)
+    .map((s) => s.trim().replace(/\s+/g, ' '))
+    .filter((s) => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()))
+    .join(', ');
+}
+
+function renderProfile(req, res, { values, errors = {} }) {
+  const profile = findProfile.get(req.user.id);
+  const saved = profileToForm(profile);
+  const result = profile ? nutrition.calculate(saved) : null;
+  res.status(Object.keys(errors).length ? 400 : 200).render('health/profile', {
+    title: PROFILE_TITLE, ...formOptions, values, errors, profile, result,
+    range: profile ? nutrition.healthyWeightRange(saved.heightCm) : null,
+    updatedAt: profile ? formatDateTime(profile.updated_at) : null,
+    dietTypes: DIET_TYPES, maxAllergies: MAX_ALLERGIES, maxDietType: MAX_DIET_TYPE,
+  });
+}
+
+router.get('/profile', requireRole('user'), (req, res) => {
+  const profile = findProfile.get(req.user.id);
+  const values = profile ? profileToForm(profile) : { activityLevel: 'light', goal: 'maintain', dietType: 'Bình thường' };
+  renderProfile(req, res, { values });
+});
+
+router.post('/profile', requireRole('user'), (req, res) => {
+  const { values, errors } = nutrition.validate(req.body);
+  const allergies = normalizeAllergies(req.body.allergies);
+  const dietType = String(req.body.dietType || '').trim().replace(/\s+/g, ' ');
+  if (allergies.length > MAX_ALLERGIES) errors.allergies = `Tối đa ${MAX_ALLERGIES} ký tự`;
+  if (dietType.length > MAX_DIET_TYPE) errors.dietType = `Tối đa ${MAX_DIET_TYPE} ký tự`;
+
+  if (Object.keys(errors).length) {
+    return renderProfile(req, res, { values: { ...req.body, allergies, dietType }, errors });
+  }
+
+  const isNew = !findProfile.get(req.user.id);
+  saveProfile(req.user.id, { ...values, allergies, dietType });
+  setFlash(req, 'success', isNew
+    ? 'Đã tạo hồ sơ sức khỏe. Bây giờ bạn có thể tạo thực đơn 7 ngày bằng AI.'
+    : 'Đã cập nhật hồ sơ sức khỏe.');
+  res.redirect('/health/profile');
+});
 
 // UC09
 router.get('/weight', requireRole('user'), comingSoon('Theo dõi cân nặng'));

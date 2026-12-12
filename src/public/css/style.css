@@ -452,3 +452,11 @@ img { max-width: 100%; }
   .body-fields { grid-template-columns: 1fr; gap: 0; }
   .calo-stats { grid-template-columns: 1fr; }
 }
+
+/* ---------- Người 2: Sức khỏe - Hồ sơ (UC04) ---------- */
+.profile-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.profile-summary { margin-top: 20px; }
+.profile-summary dd { max-width: 60%; }
+@media (max-width: 960px) {
+  .profile-grid { grid-template-columns: 1fr; }
+}
