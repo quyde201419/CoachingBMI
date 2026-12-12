@@ -71,4 +71,73 @@ function calculate(input) {
   };
 }
 
-module.exports = { calculate, ACTIVITY_FACTORS };
+// ---------- Phần thêm của Người 2: kiểm tra dữ liệu, nhãn hiển thị, cân nặng hợp lý ----------
+
+/** Giới hạn hợp lệ, khớp chú thích trong schema.sql (bảng health_profiles). */
+const LIMITS = {
+  heightCm: { min: 100, max: 250, label: 'Chiều cao', unit: 'cm' },
+  weightKg: { min: 25, max: 300, label: 'Cân nặng', unit: 'kg' },
+  age: { min: 15, max: 80, label: 'Tuổi', unit: 'tuổi' },
+};
+
+const GENDER_LABELS = { male: 'Nam', female: 'Nữ' };
+const ACTIVITY_LABELS = {
+  sedentary: 'Ít vận động (ngồi nhiều)',
+  light: 'Vận động nhẹ (1–3 buổi/tuần)',
+  moderate: 'Vừa phải (3–5 buổi/tuần)',
+  active: 'Nhiều (6–7 buổi/tuần)',
+  very_active: 'Rất nhiều / lao động nặng',
+};
+const GOAL_LABELS = { lose: 'Giảm cân', maintain: 'Giữ cân', gain: 'Tăng cân' };
+
+/** Đọc số từ form: chấp nhận cả dấu phẩy thập phân ("62,5"). Rỗng / sai -> NaN. */
+function toNumber(value) {
+  if (typeof value === 'number') return value;
+  const text = String(value ?? '').trim().replace(',', '.');
+  return text === '' ? NaN : Number(text);
+}
+
+/**
+ * Kiểm tra dữ liệu đầu vào của calculate(). Dùng cho form tính BMI và form hồ sơ.
+ * @returns {{ values: object, errors: object }} values đã chuẩn hóa (số, làm tròn),
+ *          errors = { tênTrường: 'Câu báo lỗi' }, rỗng nếu hợp lệ.
+ */
+function validate(input = {}) {
+  const errors = {};
+  const values = {};
+
+  for (const [key, rule] of Object.entries(LIMITS)) {
+    const n = toNumber(input[key]);
+    if (!Number.isFinite(n)) {
+      errors[key] = `Vui lòng nhập ${rule.label.toLowerCase()}`;
+    } else if (n < rule.min || n > rule.max) {
+      errors[key] = `${rule.label} phải từ ${rule.min} đến ${rule.max} ${rule.unit}`;
+    } else if (key === 'age' && !Number.isInteger(n)) {
+      errors[key] = 'Tuổi phải là số nguyên';
+    } else {
+      values[key] = Math.round(n * 10) / 10;
+    }
+  }
+
+  if (GENDER_LABELS[input.gender]) values.gender = input.gender;
+  else errors.gender = 'Vui lòng chọn giới tính';
+
+  if (ACTIVITY_FACTORS[input.activityLevel]) values.activityLevel = input.activityLevel;
+  else errors.activityLevel = 'Vui lòng chọn mức độ vận động';
+
+  if (GOAL_LABELS[input.goal]) values.goal = input.goal;
+  else errors.goal = 'Vui lòng chọn mục tiêu';
+
+  return { values, errors };
+}
+
+/** Khoảng cân nặng ứng với BMI "Bình thường" (18.5 - 22.9, chuẩn châu Á). */
+function healthyWeightRange(heightCm) {
+  const m2 = (Number(heightCm) / 100) ** 2;
+  return { min: Math.round(18.5 * m2 * 10) / 10, max: Math.round(22.9 * m2 * 10) / 10 };
+}
+
+module.exports = {
+  calculate, validate, healthyWeightRange, bmiCategoryOf,
+  ACTIVITY_FACTORS, LIMITS, GENDER_LABELS, ACTIVITY_LABELS, GOAL_LABELS,
+};
