@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Tính BMI & lượng calo</h1>
+    <p>Nhập chỉ số cơ thể, hệ thống tính BMI, BMR, TDEE và lượng calo nên ăn mỗi ngày theo công thức Mifflin-St Jeor.</p>
+  </div>
+
+  <div class="health-grid">
+    <section class="card">
+      <h3>Chỉ số của bạn</h3>
+      <% if (fromProfile) { %><p class="form-hint">Đã điền sẵn từ hồ sơ sức khỏe của bạn.</p><% } %>
+      <form action="/health/bmi" method="post" novalidate>
+        <%- include('_body-fields') %>
+        <button type="submit" class="btn btn-primary btn-block">Tính ngay</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>Kết quả</h3>
+      <% if (result) { %>
+        <%- include('_result') %>
+        <% if (canSave) { %>
+          <form action="/health/bmi/save" method="post" class="result-actions">
+            <% ['heightCm', 'weightKg', 'age', 'gender', 'activityLevel', 'goal'].forEach((k) => { %>
+              <input type="hidden" name="<%= k %>" value="<%= values[k] %>" />
+            <% }) %>
+            <% if (!fromProfile) { %><button type="submit" class="btn btn-outline">Lưu vào hồ sơ</button><% } %>
+            <a href="/menu/create" class="btn btn-primary">Tạo thực đơn theo mức calo này</a>
+          </form>
+        <% } else if (!currentUser) { %>
+          <div class="result-actions">
+            <p class="form-hint">Đăng ký tài khoản để lưu hồ sơ và nhận thực đơn 7 ngày bằng AI theo đúng mức calo này.</p>
+            <a href="/auth/register" class="btn btn-primary">Tạo tài khoản miễn phí</a>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="result-empty">
+          <p>Điền chiều cao, cân nặng, tuổi, giới tính, mức vận động và mục tiêu rồi bấm <b>Tính ngay</b>.</p>
+          <ul class="formula-list">
+            <li><b>BMI</b> = cân nặng (kg) / chiều cao (m)²</li>
+            <li><b>BMR</b> = năng lượng cơ thể cần khi nghỉ ngơi</li>
+            <li><b>TDEE</b> = BMR × hệ số vận động</li>
+            <li><b>Calo mục tiêu</b>: giảm cân −500, giữ cân ±0, tăng cân +300 kcal so với TDEE</li>
+          </ul>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

@@ -407,3 +407,48 @@ img { max-width: 100%; }
   .dish-list li { flex-direction: column; gap: 4px; }
   .dish-nums { text-align: left; max-width: none; }
 }
+
+/* ---------- Người 2: Sức khỏe - Tính BMI (UC03) ---------- */
+.health-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.health-grid .card + .card { margin-top: 0; }
+.body-fields { gap: 14px; }
+.body-fields .form-group { margin-bottom: 18px; }
+.choice-group { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-group legend { padding: 0; margin-bottom: .5rem; }
+.choice-group .form-error { flex-basis: 100%; }
+
+.bmi-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bmi-head small { color: var(--muted); font-weight: 500; }
+.bmi-value { display: block; font-family: var(--font-head); font-size: 2.8rem; line-height: 1.1; color: var(--ink); }
+.bmi-tag { padding: .4rem .9rem; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+.bmi-low { background: #e0f2fe; color: #0369a1; }
+.bmi-ok { background: var(--primary-soft); color: var(--primary-dark); }
+.bmi-warn { background: var(--accent-soft); color: var(--accent-dark); }
+.bmi-high { background: #fee2e2; color: #b91c1c; }
+
+.bmi-scale { position: relative; margin: 18px 0 30px; }
+.bmi-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.bmi-track i { display: block; height: 100%; }
+.seg-low { background: #7dd3fc; } .seg-ok { background: var(--primary); } .seg-warn { background: var(--accent); } .seg-high { background: #ef4444; }
+.bmi-needle { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.bmi-ticks { position: relative; height: 18px; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.bmi-ticks span { position: absolute; transform: translateX(-50%); }
+
+.calo-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 4px; }
+.calo-stats .stat { padding: 14px 16px; }
+.calo-stats .stat small { display: block; font-size: .8rem; }
+.calo-stats .stat b { font-size: 1.6rem; }
+.stat-main { background: var(--primary-soft); border-color: var(--primary); }
+.stat-main b { color: var(--primary-dark); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.result-actions .form-hint { flex-basis: 100%; margin: 0; }
+.result-empty p { color: var(--muted); }
+.formula-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--text); font-size: .94rem; }
+
+@media (max-width: 960px) {
+  .health-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .body-fields { grid-template-columns: 1fr; gap: 0; }
+  .calo-stats { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,61 @@
+<%#
+  Các ô nhập chỉ số cơ thể, dùng chung cho trang Tính BMI và Hồ sơ sức khỏe (Người 2).
+  Cần: values, errors, limits, genderLabels, activityLabels, goalLabels
+%>
+<%
+  const field = (name) => errors[name] ? 'form-control is-invalid' : 'form-control';
+  const err = (name) => errors[name] ? `<span class="form-error">${errors[name]}</span>` : '';
+  const val = (name) => values[name] ?? '';
+%>
+<div class="grid-3 body-fields">
+  <div class="form-group">
+    <label class="form-label" for="heightCm">Chiều cao (cm)</label>
+    <input class="<%= field('heightCm') %>" type="number" id="heightCm" name="heightCm" value="<%= val('heightCm') %>"
+           min="<%= limits.heightCm.min %>" max="<%= limits.heightCm.max %>" step="0.1" inputmode="decimal" placeholder="VD: 165" required />
+    <%- err('heightCm') %>
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="weightKg">Cân nặng (kg)</label>
+    <input class="<%= field('weightKg') %>" type="number" id="weightKg" name="weightKg" value="<%= val('weightKg') %>"
+           min="<%= limits.weightKg.min %>" max="<%= limits.weightKg.max %>" step="0.1" inputmode="decimal" placeholder="VD: 60" required />
+    <%- err('weightKg') %>
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="age">Tuổi</label>
+    <input class="<%= field('age') %>" type="number" id="age" name="age" value="<%= val('age') %>"
+           min="<%= limits.age.min %>" max="<%= limits.age.max %>" step="1" inputmode="numeric" placeholder="VD: 22" required />
+    <%- err('age') %>
+  </div>
+</div>
+
+<fieldset class="form-group choice-group">
+  <legend class="form-label">Giới tính</legend>
+  <% Object.entries(genderLabels).forEach(([key, label]) => { %>
+    <label class="quick-option">
+      <input type="radio" name="gender" value="<%= key %>" <%= values.gender === key ? 'checked' : '' %> required />
+      <span><%= label %></span>
+    </label>
+  <% }) %>
+  <%- err('gender') %>
+</fieldset>
+
+<div class="form-group">
+  <label class="form-label" for="activityLevel">Mức độ vận động</label>
+  <select class="<%= field('activityLevel') %>" id="activityLevel" name="activityLevel" required>
+    <% Object.entries(activityLabels).forEach(([key, label]) => { %>
+      <option value="<%= key %>" <%= values.activityLevel === key ? 'selected' : '' %>><%= label %></option>
+    <% }) %>
+  </select>
+  <%- err('activityLevel') %>
+</div>
+
+<fieldset class="form-group choice-group">
+  <legend class="form-label">Mục tiêu</legend>
+  <% Object.entries(goalLabels).forEach(([key, label]) => { %>
+    <label class="quick-option">
+      <input type="radio" name="goal" value="<%= key %>" <%= values.goal === key ? 'checked' : '' %> required />
+      <span><%= label %></span>
+    </label>
+  <% }) %>
+  <%- err('goal') %>
+</fieldset>
