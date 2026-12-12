@@ -460,3 +460,24 @@ img { max-width: 100%; }
 @media (max-width: 960px) {
   .profile-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Người 2: Sức khỏe - Theo dõi cân nặng (UC09) ---------- */
+.weight-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.weight-stats .stat small { display: block; }
+.weight-stats .stat b { font-size: 1.6rem; }
+.trend-good { background: var(--primary-soft); border-color: var(--primary); }
+.trend-good b { color: var(--primary-dark); }
+.trend-bad { background: var(--accent-soft); border-color: var(--accent); }
+.trend-bad b { color: var(--accent-dark); }
+.weight-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.chart-box { position: relative; height: 300px; }
+.chart-note { margin: 10px 0 0; }
+.weight-table { margin-top: 20px; }
+.weight-table form { margin: 0; }
+@media (max-width: 960px) {
+  .weight-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weight-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .chart-box { height: 240px; }
+}

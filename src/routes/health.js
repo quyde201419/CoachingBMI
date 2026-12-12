@@ -11,9 +11,6 @@ const { requireRole, setFlash } = require('../middleware/auth');
 
 const router = express.Router();
 
-const comingSoon = (feature) => (req, res) =>
-  res.render('coming-soon', { title: feature, feature, owner: 'Người 2' });
-
 const findProfile = db.prepare('SELECT * FROM health_profiles WHERE user_id = ?');
 
 /** Chỉ người dùng thường (không phải Admin) mới có hồ sơ sức khỏe. */
@@ -163,7 +160,130 @@ router.post('/profile', requireRole('user'), (req, res) => {
   res.redirect('/health/profile');
 });
 
-// UC09
-router.get('/weight', requireRole('user'), comingSoon('Theo dõi cân nặng'));
+// ---------- UC09: Theo dõi cân nặng ----------
+const WEIGHT_TITLE = 'Theo dõi cân nặng';
+const MAX_DAYS_BACK = 730; // cho ghi bù tối đa 2 năm trước
+
+const getToday = db.prepare("SELECT date('now', 'localtime') AS d");
+const getMinDate = db.prepare(`SELECT date('now', 'localtime', '-${MAX_DAYS_BACK} days') AS d`);
+const listWeights = db.prepare('SELECT * FROM weight_logs WHERE user_id = ? ORDER BY log_date, id');
+const findWeightByDate = db.prepare('SELECT id FROM weight_logs WHERE user_id = ? AND log_date = ?');
+const insertWeight = db.prepare('INSERT INTO weight_logs (user_id, weight_kg, log_date) VALUES (?, ?, ?)');
+const updateWeight = db.prepare('UPDATE weight_logs SET weight_kg = ? WHERE id = ?');
+const deleteWeight = db.prepare('DELETE FROM weight_logs WHERE id = ? AND user_id = ?');
+const latestWeight = db.prepare('SELECT weight_kg FROM weight_logs WHERE user_id = ? ORDER BY log_date DESC, id DESC LIMIT 1');
+const updateProfileWeight = db.prepare(
+  "UPDATE health_profiles SET weight_kg = ?, updated_at = datetime('now', 'localtime') WHERE user_id = ?"
+);
+
+/** Cân nặng trong hồ sơ luôn là lần ghi mới nhất, để calo mục tiêu (và thực đơn) tính theo số mới. */
+function syncProfileWeight(userId) {
+  const latest = latestWeight.get(userId);
+  if (latest) updateProfileWeight.run(latest.weight_kg, userId);
+}
+
+/** "2026-12-11" -> "11/12/2026" */
+const formatDate = (d) => d.split('-').reverse().join('/');
+
+/** Kiểm tra ngày dạng YYYY-MM-DD có thật (không phải 2026-02-30). */
+function isRealDate(text) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const d = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
+}
+
+function renderWeight(req, res, { values = {}, errors = {} } = {}) {
+  const userId = req.user.id;
+  const today = getToday.get().d;
+  const logs = listWeights.all(userId);
+  const profile = findProfile.get(userId);
+
+  let stats = null;
+  if (logs.length) {
+    const first = logs[0];
+    const last = logs[logs.length - 1];
+    const round1 = (n) => Math.round(n * 10) / 10;
+    stats = {
+      first: first.weight_kg, firstDate: formatDate(first.log_date),
+      current: last.weight_kg, currentDate: formatDate(last.log_date),
+      change: round1(last.weight_kg - first.weight_kg),
+      min: Math.min(...logs.map((l) => l.weight_kg)),
+      max: Math.max(...logs.map((l) => l.weight_kg)),
+      count: logs.length,
+    };
+    if (profile) {
+      stats.bmi = round1(last.weight_kg / (profile.height_cm / 100) ** 2);
+      stats.bmiCategory = nutrition.bmiCategoryOf(stats.bmi);
+    }
+  }
+
+  // Đánh giá xu hướng so với mục tiêu trong hồ sơ
+  let trend = null;
+  if (stats && stats.count > 1 && profile) {
+    const c = stats.change;
+    if (profile.goal === 'lose') trend = c < 0 ? 'good' : c > 0 ? 'bad' : 'flat';
+    else if (profile.goal === 'gain') trend = c > 0 ? 'good' : c < 0 ? 'bad' : 'flat';
+    else trend = Math.abs(c) <= 1 ? 'good' : 'bad';
+  }
+
+  res.status(Object.keys(errors).length ? 400 : 200).render('health/weight', {
+    title: WEIGHT_TITLE, values: { logDate: today, ...values }, errors,
+    today, minDate: getMinDate.get().d, limits: nutrition.LIMITS,
+    profile, goalLabel: profile ? nutrition.GOAL_LABELS[profile.goal] : null, stats, trend,
+    rows: logs.slice().reverse().map((l, i, arr) => ({
+      ...l, date: formatDate(l.log_date),
+      diff: arr[i + 1] ? Math.round((l.weight_kg - arr[i + 1].weight_kg) * 10) / 10 : null,
+    })),
+    chart: {
+      labels: logs.map((l) => formatDate(l.log_date).slice(0, 5)),
+      fullLabels: logs.map((l) => formatDate(l.log_date)),
+      weights: logs.map((l) => l.weight_kg),
+      range: profile ? nutrition.healthyWeightRange(profile.height_cm) : null,
+    },
+  });
+}
+
+router.get('/weight', requireRole('user'), (req, res) => renderWeight(req, res));
+
+router.post('/weight', requireRole('user'), (req, res) => {
+  const userId = req.user.id;
+  const raw = { weightKg: String(req.body.weightKg ?? '').trim(), logDate: String(req.body.logDate ?? '').trim() };
+  const errors = {};
+
+  const { min, max } = nutrition.LIMITS.weightKg;
+  const weight = Number(raw.weightKg.replace(',', '.'));
+  if (!raw.weightKg || !Number.isFinite(weight)) errors.weightKg = 'Vui lòng nhập cân nặng';
+  else if (weight < min || weight > max) errors.weightKg = `Cân nặng phải từ ${min} đến ${max} kg`;
+
+  const today = getToday.get().d;
+  if (!isRealDate(raw.logDate)) errors.logDate = 'Ngày không hợp lệ';
+  else if (raw.logDate > today) errors.logDate = 'Không thể ghi cân nặng cho ngày trong tương lai';
+  else if (raw.logDate < getMinDate.get().d) errors.logDate = 'Chỉ ghi bù tối đa 2 năm trước';
+
+  if (Object.keys(errors).length) return renderWeight(req, res, { values: raw, errors });
+
+  const kg = Math.round(weight * 10) / 10;
+  const existing = findWeightByDate.get(userId, raw.logDate);
+  db.transaction(() => {
+    if (existing) updateWeight.run(kg, existing.id);
+    else insertWeight.run(userId, kg, raw.logDate);
+    syncProfileWeight(userId);
+  })();
+
+  const day = raw.logDate === today ? 'hôm nay' : `ngày ${formatDate(raw.logDate)}`;
+  setFlash(req, 'success', existing ? `Đã cập nhật cân nặng ${day}: ${kg} kg.` : `Đã ghi cân nặng ${day}: ${kg} kg.`);
+  res.redirect('/health/weight');
+});
+
+router.post('/weight/:id/delete', requireRole('user'), (req, res) => {
+  const userId = req.user.id;
+  let deleted = false;
+  db.transaction(() => {
+    deleted = deleteWeight.run(Number(req.params.id), userId).changes > 0;
+    if (deleted) syncProfileWeight(userId);
+  })();
+  setFlash(req, deleted ? 'success' : 'error', deleted ? 'Đã xóa lần ghi cân nặng.' : 'Không tìm thấy lần ghi này.');
+  res.redirect('/health/weight');
+});
 
 module.exports = router;
