@@ -52,13 +52,14 @@ function buildPrompt({ item, plan, profile, dayItems, request, feedback }) {
   if (request) lines.push(`- Mong muốn của người dùng cho món mới: ${request}`);
   lines.push(
     `- Calo món mới nên gần ${item.calories} kcal (lệch không quá 15%), trừ khi người dùng muốn khác.`,
-    '- portion là khẩu phần cụ thể, ví dụ "1 bát (150g)". calories là kcal, protein/carbs/fat là gam, đều là số.'
+    '- portion là khẩu phần cụ thể, ví dụ "1 bát (150g)". calories là kcal, protein/carbs/fat là gam, đều là số.',
+    '- ingredients liệt kê đầy đủ nguyên liệu theo công thức truyền thống, kể cả topping, nước dùng và mắm (mắm tôm, mắm ruốc...).'
   );
   if (feedback) lines.push('', feedback);
   lines.push(
     '',
     'Trả về JSON đúng cấu trúc:',
-    '{"food_name":"Phở bò","portion":"1 tô (500g)","calories":430,"protein":25,"carbs":55,"fat":11}'
+    '{"food_name":"Phở bò","ingredients":["bánh phở","thịt bò","hành","nước dùng xương bò"],"portion":"1 tô (500g)","calories":430,"protein":25,"carbs":55,"fat":11}'
   );
   return lines.join('\n');
 }
@@ -78,7 +79,9 @@ function checkDish(result, item, profile) {
   if (toWords(dish.food_name) === toWords(item.food_name)) {
     return { dish, problem: `Lần trước bạn trả về đúng món cũ "${item.food_name}". Hãy chọn món khác.` };
   }
-  const allergy = findAllergy(dish.food_name, profile?.allergies);
+  // Tên món chưa đủ: "Hủ tiếu Nam Vang" không có chữ "tôm" nhưng thường có tôm -> kiểm tra cả nguyên liệu
+  const ingredients = [].concat(raw.ingredients || []).join(', ');
+  const allergy = findAllergy(`${dish.food_name}, ${ingredients}`, profile?.allergies);
   if (allergy) return { dish, problem: `Món "${dish.food_name}" có "${allergy}" mà người dùng dị ứng. Hãy chọn món khác.` };
   return { dish, problem: null };
 }
@@ -123,6 +126,10 @@ async function swapDish(userId, itemId, userRequest) {
 
   const dayCalories = Math.round(dayItems.reduce((s, i) => s + (i.id === item.id ? dish.calories : i.calories), 0));
   const off = Math.abs(dayCalories - plan.target_calories) / plan.target_calories > MAX_DEVIATION;
+  const warnings = [];
+  if (off) warnings.push(`Tổng calo ngày ${item.day_number} là ${dayCalories} kcal, lệch hơn 10% so với mục tiêu ${plan.target_calories} kcal.`);
+  // Nguyên liệu do AI liệt kê, món mua ngoài có thể khác công thức
+  if (profile?.allergies) warnings.push(`Bạn dị ứng ${profile.allergies}, hãy kiểm tra lại nguyên liệu trước khi ăn.`);
   return {
     day: item.day_number,
     mealType: item.meal_type,
@@ -130,9 +137,7 @@ async function swapDish(userId, itemId, userRequest) {
     newDish: dish,
     dayCalories,
     targetCalories: plan.target_calories,
-    warning: off
-      ? `Tổng calo ngày ${item.day_number} là ${dayCalories} kcal, lệch hơn 10% so với mục tiêu ${plan.target_calories} kcal.`
-      : null,
+    warning: warnings.join(' ') || null,
   };
 }
 

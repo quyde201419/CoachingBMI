@@ -16,8 +16,8 @@ const { swapDish, SwapError } = require('./swapDish');
 /** Lỗi do tham số / dữ liệu, message gửi lại cho AI để nó giải thích cho người dùng. */
 class ToolError extends Error {}
 
-const NO_PROFILE = 'Người dùng chưa có hồ sơ sức khỏe. Hướng dẫn họ vào mục "Hồ sơ" trên menu để nhập.';
-const NO_PLAN = 'Người dùng chưa có thực đơn. Có thể đề nghị tạo thực đơn 7 ngày mới.';
+const NO_PROFILE = 'Chưa có hồ sơ sức khỏe, cần nhập ở mục "Hồ sơ" trên menu.';
+const NO_PLAN = 'Chưa có thực đơn nào, cần tạo thực đơn 7 ngày trước.';
 
 // Giới hạn khớp chú thích trong schema.sql (bảng health_profiles)
 const LIMITS = {
@@ -73,7 +73,10 @@ const calculateNutrition = {
     for (const k of changed) p[k] = args[k];
 
     const missing = keys.filter((k) => p[k] === undefined || p[k] === null);
-    if (missing.length) throw new ToolError(`${NO_PROFILE} Nếu muốn tính thử thì cần thêm: ${missing.join(', ')}.`);
+    if (missing.length) {
+      const names = { height_cm: 'chiều cao', weight_kg: 'cân nặng', age: 'tuổi', gender: 'giới tính' };
+      throw new ToolError(`${NO_PROFILE} Muốn tính thử thì cho biết thêm: ${missing.map((k) => names[k] || k).join(', ')}.`);
+    }
 
     for (const k of Object.keys(LIMITS)) p[k] = checkNumber(k, p[k]);
     checkEnum(p.gender, GENDERS, 'gender');
