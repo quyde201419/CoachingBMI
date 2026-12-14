@@ -1,0 +1,27 @@
+<%#
+  Phân trang dùng chung cho trang Admin (Người 5).
+  Cần: pager = { page, pages, total }, baseUrl, params = { q, sort... } (giữ lại bộ lọc khi chuyển trang)
+%>
+<%
+  const link = (p) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    if (p > 1) qs.set('page', p);
+    const s = qs.toString();
+    return baseUrl + (s ? '?' + s : '');
+  };
+  const from = Math.max(1, pager.page - 2);
+  const to = Math.min(pager.pages, pager.page + 2);
+%>
+<% if (pager.pages > 1) { %>
+  <nav class="pager" aria-label="Phân trang">
+    <% if (pager.page > 1) { %><a href="<%= link(pager.page - 1) %>" aria-label="Trang trước">&lsaquo;</a><% } %>
+    <% if (from > 1) { %><a href="<%= link(1) %>">1</a><% if (from > 2) { %><span>…</span><% } %><% } %>
+    <% for (let p = from; p <= to; p++) { %>
+      <% if (p === pager.page) { %><span class="on" aria-current="page"><%= p %></span>
+      <% } else { %><a href="<%= link(p) %>"><%= p %></a><% } %>
+    <% } %>
+    <% if (to < pager.pages) { %><% if (to < pager.pages - 1) { %><span>…</span><% } %><a href="<%= link(pager.pages) %>"><%= pager.pages %></a><% } %>
+    <% if (pager.page < pager.pages) { %><a href="<%= link(pager.page + 1) %>" aria-label="Trang sau">&rsaquo;</a><% } %>
+  </nav>
+<% } %>

@@ -84,11 +84,22 @@ Danh sách nằm trong `src/db/seed.js`. Ngoài ra mỗi máy còn có 1 Admin r
 | **2** | UC03 Tính BMI & calo, UC04 Hồ sơ sức khỏe, UC09 Theo dõi cân nặng | `src/services/nutritionCalculator.js`, `src/routes/health.js`, `src/views/health/` |
 | **3** | UC05 Tạo thực đơn 7 ngày bằng AI, UC06 Xem thực đơn, UC08 Lịch sử | `src/services/menuService.js`, `src/routes/menu.js`, `src/views/menu/` |
 | **4** | UC10 Chat với AI Agent, UC07 Đổi món bằng AI | `src/routes/chat.js`, `src/agent/` (tự tạo), `src/views/chat/` |
-| **5** | UC11 Quản lý người dùng, UC12 Quản lý món ăn, UC13 Thống kê, slide + báo cáo, dữ liệu món ăn | `src/routes/admin.js`, `src/views/admin/` |
+| **5** | UC11 Quản lý người dùng, UC12 Quản lý món ăn, UC13 Thống kê, slide + báo cáo, dữ liệu món ăn | `src/routes/admin.js`, `src/views/admin/`, `src/db/foodsData.js`, `src/public/js/admin.js` |
 
 Các trang chưa làm đang hiện **"Chức năng đang được phát triển"**: mỗi người thay `comingSoon(...)` trong file route của mình bằng code thật.
 
 **Thứ tự phụ thuộc:** Người 2 làm `nutritionCalculator.calculate()` trước → Người 3 dùng để tạo thực đơn → Người 4 dùng cả hai cho Agent. Người 4 có thể dùng ngay `menuService.getCurrent()` / `getHistory()` (đã viết sẵn).
+
+### Trang quản trị (Người 5 – đã xong)
+
+Đăng nhập bằng tài khoản Admin, menu trên cùng có:
+
+- **Thống kê** (`/admin`, UC13): số người dùng, số thực đơn đã tạo, số lượt chat với AI (tổng và 7 ngày gần nhất), biểu đồ hoạt động 14 ngày, tỉ lệ mục tiêu giảm/giữ/tăng cân, các món AI chọn nhiều nhất.
+- **Người dùng** (`/admin/users`, UC11): tìm theo tên/email, lọc theo vai trò và trạng thái, khóa / mở khóa. Không khóa được chính mình hay tài khoản Admin khác. Người bị khóa bị đăng xuất ở lần bấm kế tiếp.
+- **Món ăn** (`/admin/foods`, UC12): tìm, sắp xếp, thêm, sửa, xóa. Không cho trùng tên; nếu calo lệch nhiều so với 4×đạm + 4×tinh bột + 9×béo thì vẫn lưu nhưng có cảnh báo.
+- UC14 Cấu hình AI: bỏ theo đặc tả, cấu hình trong `.env` và thử ở trang **Kiểm tra AI**.
+
+**Danh mục món ăn:** lần đầu chạy, web tự nạp 99 món ăn Việt từ `src/db/foodsData.js` (máy đã có CSDL cũ thì chỉ thêm món còn thiếu, không cần `reset-db`). Việc nạp chỉ chạy 1 lần (đánh dấu bằng `PRAGMA user_version`), nên món Admin đã xóa sẽ không tự quay lại. Muốn nạp thêm món mới vào file thì tăng `FOODS_DATA_VERSION` trong `seed.js`.
 
 ## 4. Cấu trúc thư mục
 
@@ -99,7 +110,8 @@ src/
 ├── db/
 │   ├── schema.sql          Các bảng CSDL (ghi rõ ai phụ trách bảng nào)
 │   ├── index.js            Kết nối SQLite dùng chung
-│   ├── seed.js             Dữ liệu mẫu: 12 món ăn + tài khoản mẫu + Admin từ .env
+│   ├── seed.js             Dữ liệu mẫu: món ăn + tài khoản mẫu + Admin từ .env
+│   ├── foodsData.js        Danh mục 99 món ăn Việt kèm calo, đạm, tinh bột, béo (Người 5)
 │   ├── sessionStore.js     Lưu phiên đăng nhập
 │   └── reset.js            npm run reset-db
 ├── middleware/auth.js      requireLogin, requireRole, setFlash

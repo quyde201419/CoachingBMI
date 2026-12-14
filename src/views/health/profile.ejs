@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<%
+  const field = (name) => errors[name] ? 'form-control is-invalid' : 'form-control';
+  const err = (name) => errors[name] ? `<span class="form-error">${errors[name]}</span>` : '';
+%>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Hồ sơ sức khỏe</h1>
+    <p>Thông tin này dùng để tính lượng calo và để AI lên thực đơn phù hợp với bạn.</p>
+  </div>
+
+  <% if (!profile) { %>
+    <div class="alert alert-info" role="status" style="margin: 0 0 20px">
+      <span>Bạn chưa có hồ sơ. Điền thông tin bên dưới để bắt đầu tạo thực đơn 7 ngày.</span>
+    </div>
+  <% } %>
+
+  <div class="health-grid profile-grid">
+    <section class="card">
+      <h3><%= profile ? 'Cập nhật hồ sơ' : 'Tạo hồ sơ' %></h3>
+      <form action="/health/profile" method="post" novalidate>
+        <%- include('_body-fields') %>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="dietType">Chế độ ăn</label>
+            <input class="<%= field('dietType') %>" id="dietType" name="dietType" list="dietTypeList"
+                   value="<%= values.dietType || '' %>" maxlength="<%= maxDietType %>" placeholder="Bình thường" />
+            <datalist id="dietTypeList">
+              <% dietTypes.forEach((d) => { %><option value="<%= d %>"></option><% }) %>
+            </datalist>
+            <%- err('dietType') %>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="allergies">Dị ứng / không ăn</label>
+            <input class="<%= field('allergies') %>" id="allergies" name="allergies"
+                   value="<%= values.allergies || '' %>" maxlength="<%= maxAllergies %>" placeholder="VD: tôm, cua, đậu phộng" />
+            <%- err('allergies') %>
+          </div>
+        </div>
+        <p class="form-hint">Các món dị ứng cách nhau bằng dấu phẩy. AI sẽ không đưa các món này vào thực đơn.</p>
+
+        <button type="submit" class="btn btn-primary btn-block">Lưu hồ sơ</button>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h3>Chỉ số hiện tại</h3>
+      <% if (result) { %>
+        <%- include('_result') %>
+        <dl class="profile-list profile-summary">
+          <div><dt>Mục tiêu</dt><dd><%= goalLabels[profile.goal] %></dd></div>
+          <div><dt>Vận động</dt><dd><%= activityLabels[profile.activity_level] %></dd></div>
+          <div><dt>Chế độ ăn</dt><dd><%= profile.diet_type || 'Bình thường' %></dd></div>
+          <div><dt>Dị ứng / không ăn</dt><dd><%= profile.allergies || 'Không có' %></dd></div>
+          <div><dt>Cập nhật lúc</dt><dd><%= updatedAt %></dd></div>
+        </dl>
+        <div class="page-actions">
+          <a href="/menu/create" class="btn btn-primary">Tạo thực đơn</a>
+          <a href="/health/weight" class="btn btn-outline">Theo dõi cân nặng</a>
+        </div>
+      <% } else { %>
+        <p class="text-muted">Sau khi lưu hồ sơ, BMI, BMR, TDEE và lượng calo mục tiêu sẽ hiện ở đây.</p>
+      <% } %>
+    </aside>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

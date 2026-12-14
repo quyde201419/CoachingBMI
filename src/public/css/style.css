@@ -341,6 +341,43 @@ img { max-width: 100%; }
    CSS RIÊNG TỪNG THÀNH VIÊN - thêm bên dưới, ghi chú tên mình
    ============================================================ */
 
+/* ---------- Người 4: Chat AI Agent (UC10), Đổi món (UC07) ---------- */
+.chat-page { max-width: 900px; }
+.chat-notice { margin: 0 0 20px; }
+.chat-box { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(680px, calc(100vh - 220px)); min-height: 440px; }
+.chat-log { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-soft); }
+.chat-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 80%; }
+.chat-msg.user { align-self: flex-end; align-items: flex-end; }
+.chat-bubble { padding: .7rem 1rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.user .chat-bubble { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+.chat-msg.typing .chat-bubble { color: var(--muted); }
+.chat-msg.error .chat-bubble { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.chat-msg.unsent .chat-bubble { opacity: .6; }
+.tool-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+.tool-log li::before { content: '✓'; color: var(--primary-dark); font-weight: 700; margin-right: 6px; }
+.tool-log li.fail::before { content: '✕'; color: var(--danger); }
+.tool-log b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px 0; }
+.chat-suggestions button { flex: none; font: inherit; font-size: .86rem; font-weight: 500; color: var(--text); background: #fff; border: 1px solid #d5dee2; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
+.chat-suggestions button:hover { border-color: var(--primary); color: var(--primary-dark); }
+.chat-form { display: flex; gap: 10px; align-items: flex-end; padding: 14px 24px 20px; }
+.chat-form textarea { resize: none; max-height: 160px; }
+.chat-form .btn { min-height: 50px; }
+
+.swap-dish { margin-top: 6px; }
+.swap-dish summary { display: inline-block; cursor: pointer; list-style: none; color: var(--primary-dark); font-weight: 600; font-size: .84rem; padding: 4px 0; }
+.swap-dish summary::-webkit-details-marker { display: none; }
+.swap-dish summary:hover { text-decoration: underline; }
+.swap-dish form { display: grid; gap: 8px; justify-items: start; margin-top: 6px; }
+.swap-dish .form-control { padding: .5rem .7rem; font-size: .88rem; }
+
+@media (max-width: 640px) {
+  .chat-log { padding: 16px; }
+  .chat-msg { max-width: 92%; }
+  .chat-suggestions { padding: 12px 16px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chat-form { padding: 12px 16px 16px; }
+}
+
 /* ---------- Người 3: Thực đơn (UC05, UC06, UC08) ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .text-right { text-align: right; }
@@ -406,4 +443,142 @@ img { max-width: 100%; }
   .day-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dish-list li { flex-direction: column; gap: 4px; }
   .dish-nums { text-align: left; max-width: none; }
+}
+
+
+/* ---------- Người 2: Sức khỏe - Tính BMI (UC03) ---------- */
+.health-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.health-grid .card + .card { margin-top: 0; }
+.body-fields { gap: 14px; }
+.body-fields .form-group { margin-bottom: 18px; }
+.choice-group { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-group legend { padding: 0; margin-bottom: .5rem; }
+.choice-group .form-error { flex-basis: 100%; }
+
+.bmi-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bmi-head small { color: var(--muted); font-weight: 500; }
+.bmi-value { display: block; font-family: var(--font-head); font-size: 2.8rem; line-height: 1.1; color: var(--ink); }
+.bmi-tag { padding: .4rem .9rem; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+.bmi-low { background: #e0f2fe; color: #0369a1; }
+.bmi-ok { background: var(--primary-soft); color: var(--primary-dark); }
+.bmi-warn { background: var(--accent-soft); color: var(--accent-dark); }
+.bmi-high { background: #fee2e2; color: #b91c1c; }
+
+.bmi-scale { position: relative; margin: 18px 0 30px; }
+.bmi-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.bmi-track i { display: block; height: 100%; }
+.seg-low { background: #7dd3fc; } .seg-ok { background: var(--primary); } .seg-warn { background: var(--accent); } .seg-high { background: #ef4444; }
+.bmi-needle { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.bmi-ticks { position: relative; height: 18px; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.bmi-ticks span { position: absolute; transform: translateX(-50%); }
+
+.calo-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 4px; }
+.calo-stats .stat { padding: 14px 16px; }
+.calo-stats .stat small { display: block; font-size: .8rem; }
+.calo-stats .stat b { font-size: 1.6rem; }
+.stat-main { background: var(--primary-soft); border-color: var(--primary); }
+.stat-main b { color: var(--primary-dark); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.result-actions .form-hint { flex-basis: 100%; margin: 0; }
+.result-empty p { color: var(--muted); }
+.formula-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--text); font-size: .94rem; }
+
+@media (max-width: 960px) {
+  .health-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .body-fields { grid-template-columns: 1fr; gap: 0; }
+  .calo-stats { grid-template-columns: 1fr; }
+}
+
+/* ---------- Người 2: Sức khỏe - Hồ sơ (UC04) ---------- */
+.profile-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.profile-summary { margin-top: 20px; }
+.profile-summary dd { max-width: 60%; }
+@media (max-width: 960px) {
+  .profile-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Người 2: Sức khỏe - Theo dõi cân nặng (UC09) ---------- */
+.weight-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.weight-stats .stat small { display: block; }
+.weight-stats .stat b { font-size: 1.6rem; }
+.trend-good { background: var(--primary-soft); border-color: var(--primary); }
+.trend-good b { color: var(--primary-dark); }
+.trend-bad { background: var(--accent-soft); border-color: var(--accent); }
+.trend-bad b { color: var(--accent-dark); }
+.weight-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.chart-box { position: relative; height: 300px; }
+.chart-note { margin: 10px 0 0; }
+.weight-table { margin-top: 20px; }
+.weight-table form { margin: 0; }
+@media (max-width: 960px) {
+  .weight-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weight-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .chart-box { height: 240px; } }
+
+/* ============================================================
+   Người 5 - Trang Admin: thống kê (UC13), người dùng (UC11), món ăn (UC12)
+   ============================================================ */
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.admin-stats .stat small { display: block; }
+.admin-stats .stat b { margin: 2px 0; }
+.admin-grid { margin: 20px 0; }
+.admin-grid .card + .card { margin-top: 0; }
+.admin-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.admin-card-head h3 { margin: 0; }
+.admin-card-pad { padding: 20px 22px 0; }
+.admin-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; font-size: .85rem; color: var(--muted); }
+.admin-legend li { display: flex; align-items: center; gap: 6px; }
+.admin-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lg-plan, .bar-plan { background: var(--primary); }
+.lg-chat, .bar-chat { background: var(--accent); }
+
+.admin-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; align-items: end; height: 220px; padding-top: 18px; }
+.admin-chart-col { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 6px; }
+.admin-chart-col small { color: var(--muted); font-size: .72rem; }
+.admin-chart-bars { flex: 1; width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 3px; border-bottom: 1px solid var(--line); }
+.admin-chart-bars span { position: relative; width: 40%; max-width: 18px; min-height: 2px; border-radius: 4px 4px 0 0; }
+.admin-chart-bars em { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .7rem; font-weight: 600; color: var(--text); }
+
+.admin-hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.admin-hbar-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: .92rem; }
+.admin-hbar-top b { color: var(--ink); white-space: nowrap; }
+
+.admin-filter { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; gap: 14px; align-items: end; padding: 18px 20px; }
+.admin-filter .form-group { margin: 0; }
+.admin-filter-actions { display: flex; gap: 8px; }
+.admin-count { margin: 16px 0 10px; font-size: .92rem; }
+.admin-table td { vertical-align: middle; }
+.admin-table td small { display: block; }
+.admin-table td .pill-gray + .pill-gray { margin-left: 4px; }
+.admin-name { color: var(--ink); font-weight: 600; }
+.admin-table form { margin: 0; display: inline; }
+.admin-actions { white-space: nowrap; }
+.admin-actions .btn + form { margin-left: 6px; }
+
+.pager { display: flex; justify-content: center; gap: 6px; margin: 20px 0 0; flex-wrap: wrap; }
+.pager a, .pager span { min-width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; }
+.pager a:hover { border-color: var(--primary); }
+.pager span.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pager span:not(.on) { border-color: transparent; background: none; }
+
+.admin-narrow { max-width: 720px; }
+.admin-macro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.admin-form-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+@media (max-width: 960px) {
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-filter { grid-template-columns: 1fr 1fr; }
+  .admin-filter .form-group:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .admin-stats, .admin-macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-filter { grid-template-columns: 1fr; }
+  .admin-chart { gap: 2px; }
+  .admin-chart-col small { font-size: .6rem; }
+  .admin-chart-bars em { display: none; }
+ main
 }

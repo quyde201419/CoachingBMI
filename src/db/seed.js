@@ -3,32 +3,31 @@ const bcrypt = require('bcryptjs');
 const db = require('./index');
 const config = require('../config');
 
-// Vài món mẫu để cả nhóm test. Người 5 bổ sung thêm (50-100 món) qua trang Admin.
-// Số liệu là ước lượng tham khảo.
-const SAMPLE_FOODS = [
-  ['Cơm trắng', '1 bát (150g)', 195, 4, 43, 0.4],
-  ['Phở bò', '1 tô (500g)', 430, 25, 55, 11],
-  ['Bánh mì trứng', '1 ổ', 350, 14, 45, 12],
-  ['Ức gà luộc', '100g', 165, 31, 0, 3.6],
-  ['Trứng luộc', '1 quả (50g)', 78, 6.3, 0.6, 5.3],
-  ['Rau muống xào tỏi', '1 đĩa (150g)', 110, 4, 8, 7],
-  ['Cá hồi áp chảo', '100g', 208, 20, 0, 13],
-  ['Đậu phụ sốt cà chua', '1 đĩa (200g)', 180, 12, 10, 10],
-  ['Chuối', '1 quả (120g)', 105, 1.3, 27, 0.4],
-  ['Sữa chua không đường', '1 hộp (100g)', 60, 3.5, 4.7, 3.3],
-  ['Yến mạch nấu sữa', '1 bát (250g)', 280, 11, 45, 6],
-  ['Thịt heo luộc', '100g', 240, 27, 0, 14],
-];
+// Danh mục ~100 món ăn Việt (Người 5) nằm trong foodsData.js. Số liệu là ước lượng tham khảo.
+const { VIETNAMESE_FOODS } = require('./foodsData');
+
+// Đánh dấu "đã nạp danh mục món ăn" bằng PRAGMA user_version của SQLite,
+// để món Admin đã xóa không bị thêm lại mỗi lần khởi động. Tăng số này khi muốn nạp bổ sung món mới.
+const FOODS_DATA_VERSION = 1;
 
 function seedFoods() {
-  const { n } = db.prepare('SELECT COUNT(*) AS n FROM foods').get();
-  if (n > 0) return;
+  const version = db.pragma('user_version', { simple: true });
+  if (version >= FOODS_DATA_VERSION) return;
+  const lower = (s) => s.trim().toLocaleLowerCase('vi');
+  const existing = new Set(db.prepare('SELECT name FROM foods').pluck().all().map(lower));
   const insert = db.prepare(
     'INSERT INTO foods (name, serving_size, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?, ?)'
   );
-  const insertAll = db.transaction((rows) => rows.forEach((r) => insert.run(...r)));
-  insertAll(SAMPLE_FOODS);
-  console.log(`[seed] Đã thêm ${SAMPLE_FOODS.length} món ăn mẫu`);
+  let added = 0;
+  db.transaction(() => {
+    for (const row of VIETNAMESE_FOODS) {
+      if (existing.has(lower(row[0]))) continue; // CSDL cũ đã có 12 món mẫu -> chỉ thêm món còn thiếu
+      insert.run(...row);
+      added++;
+    }
+    db.pragma(`user_version = ${FOODS_DATA_VERSION}`);
+  })();
+  if (added) console.log(`[seed] Đã thêm ${added} món ăn vào danh mục`);
 }
 
 // Tạo tài khoản Admin lần đầu, lấy email/mật khẩu từ .env (SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD)

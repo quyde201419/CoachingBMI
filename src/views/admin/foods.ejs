@@ -1,0 +1,83 @@
+<%- include('../partials/head') %>
+<%# UC12 - Quản lý danh mục món ăn (Người 5). AI Agent tra cứu bảng foods này. %>
+
+<div class="container page">
+  <div class="page-head page-head-row">
+    <div>
+      <h1>Quản lý món ăn</h1>
+      <p>Danh mục món dùng để AI tham khảo khi lên thực đơn và để trợ lý AI tra cứu calo.</p>
+    </div>
+    <div class="page-actions">
+      <a href="/admin/foods/new" class="btn btn-primary">+ Thêm món ăn</a>
+    </div>
+  </div>
+
+  <form class="card admin-filter" method="get" action="/admin/foods" role="search">
+    <div class="form-group">
+      <label class="form-label" for="q">Tìm theo tên món</label>
+      <input class="form-control" type="search" id="q" name="q" value="<%= q %>" placeholder="Ví dụ: phở, bún, gà..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sort">Sắp xếp</label>
+      <select class="form-control" id="sort" name="sort">
+        <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Tên A → Z</option>
+        <option value="kcal_asc" <%= sort === 'kcal_asc' ? 'selected' : '' %>>Calo thấp → cao</option>
+        <option value="kcal_desc" <%= sort === 'kcal_desc' ? 'selected' : '' %>>Calo cao → thấp</option>
+        <option value="protein" <%= sort === 'protein' ? 'selected' : '' %>>Nhiều đạm nhất</option>
+        <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Mới thêm</option>
+      </select>
+    </div>
+    <div class="admin-filter-actions">
+      <button type="submit" class="btn btn-primary">Lọc</button>
+      <% if (q || sort !== 'name') { %><a href="/admin/foods" class="btn btn-ghost">Xóa lọc</a><% } %>
+    </div>
+  </form>
+
+  <p class="text-muted admin-count">Có <b><%= pager.total %></b> món<%= q ? ' phù hợp' : ' trong danh mục' %></p>
+
+  <% if (!foods.length) { %>
+    <div class="card">
+      <p class="text-muted" style="margin: 0">Không có món nào<%= q ? ` chứa "${q}"` : '' %>.</p>
+    </div>
+  <% } else { %>
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Tên món</th>
+              <th>Khẩu phần</th>
+              <th class="text-right">Calo</th>
+              <th class="text-right">Đạm</th>
+              <th class="text-right">Tinh bột</th>
+              <th class="text-right">Chất béo</th>
+              <th><span class="sr-only">Thao tác</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% foods.forEach((f) => { %>
+              <tr>
+                <td><b class="admin-name"><%= f.name %></b></td>
+                <td><%= f.serving_size %></td>
+                <td class="text-right"><b><%= f.calories %></b> <small class="text-muted">kcal</small></td>
+                <td class="text-right"><%= f.protein %> g</td>
+                <td class="text-right"><%= f.carbs %> g</td>
+                <td class="text-right"><%= f.fat %> g</td>
+                <td class="text-right admin-actions">
+                  <a href="/admin/foods/<%= f.id %>/edit" class="btn btn-outline btn-sm">Sửa</a>
+                  <form action="/admin/foods/<%= f.id %>/delete" method="post" data-confirm="Xóa món &quot;<%= f.name %>&quot; khỏi danh mục?">
+                    <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <%- include('_pager', { pager, baseUrl: '/admin/foods', params: { q, sort: sort === 'name' ? '' : sort } }) %>
+  <% } %>
+</div>
+
+<script src="/js/admin.js"></script>
+<%- include('../partials/foot') %>

@@ -1,0 +1,36 @@
+<%#
+  Kết quả tính BMI & calo (Người 2). Cần: result (từ nutritionCalculator.calculate), range (healthyWeightRange)
+%>
+<%
+  // Vị trí kim trên thang BMI 15 -> 35
+  const pos = Math.min(100, Math.max(0, ((result.bmi - 15) / 20) * 100));
+  const tone = { 'Gầy': 'low', 'Bình thường': 'ok', 'Thừa cân': 'warn', 'Béo phì': 'high' }[result.bmiCategory] || 'ok';
+%>
+<div class="bmi-result">
+  <div class="bmi-head">
+    <div>
+      <small>Chỉ số BMI của bạn</small>
+      <b class="bmi-value"><%= result.bmi %></b>
+    </div>
+    <span class="bmi-tag bmi-<%= tone %>"><%= result.bmiCategory %></span>
+  </div>
+
+  <div class="bmi-scale" aria-hidden="true">
+    <div class="bmi-track">
+      <i class="seg-low" style="width: 17.5%"></i><i class="seg-ok" style="width: 22.5%"></i><i class="seg-warn" style="width: 10%"></i><i class="seg-high" style="width: 50%"></i>
+    </div>
+    <span class="bmi-needle" style="left: <%= pos %>%"></span>
+    <div class="bmi-ticks"><span style="left: 17.5%">18.5</span><span style="left: 40%">23</span><span style="left: 50%">25</span></div>
+  </div>
+  <p class="form-hint">Phân loại theo chuẩn châu Á (WHO). Cân nặng bình thường với chiều cao của bạn: <b><%= range.min %> – <%= range.max %> kg</b>.</p>
+
+  <div class="calo-stats">
+    <div class="stat"><small>BMR</small><b><%= result.bmr %></b><small>kcal cơ thể cần khi nghỉ</small></div>
+    <div class="stat"><small>TDEE</small><b><%= result.tdee %></b><small>kcal tiêu hao mỗi ngày</small></div>
+    <div class="stat stat-main"><small>Calo mục tiêu</small><b><%= result.targetCalories %></b><small>kcal/ngày nên ăn</small></div>
+  </div>
+
+  <% if (result.warning) { %>
+    <div class="alert alert-info" role="status"><span><%= result.warning %></span></div>
+  <% } %>
+</div>

@@ -1,0 +1,54 @@
+<%- include('../partials/head') %>
+
+<div class="container page chat-page">
+  <div class="page-head page-head-row">
+    <div>
+      <h1>Trợ lý dinh dưỡng AI</h1>
+      <p>Hỏi về BMI, calo, món ăn, thực đơn. Trợ lý có thể ghi cân nặng và đổi món giúp bạn.</p>
+    </div>
+    <% if (messages.length) { %>
+      <form action="/chat/clear" method="post" data-chat-clear>
+        <button type="submit" class="btn btn-ghost btn-sm">Xóa lịch sử</button>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (!hasProfile) { %>
+    <div class="alert alert-info chat-notice">
+      <span>Bạn chưa có hồ sơ sức khỏe nên trợ lý chưa tính được BMI và calo của bạn. <a href="/health/profile">Nhập hồ sơ</a></span>
+    </div>
+  <% } %>
+
+  <div class="card chat-box">
+    <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-label="Cuộc trò chuyện" tabindex="0">
+      <div class="chat-msg assistant">
+        <div class="chat-bubble">Chào <%= currentUser.full_name %>! Mình có thể giúp gì cho bạn?</div>
+      </div>
+      <% messages.forEach((m) => { %>
+        <div class="chat-msg <%= m.role %>">
+          <% if (m.toolCalls.length) { %>
+            <ul class="tool-log" aria-label="Công cụ đã dùng">
+              <% m.toolCalls.forEach((t) => { %>
+                <li class="<%= t.ok ? 'ok' : 'fail' %>"><b><%= t.label %></b> <span><%= t.summary %></span></li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <div class="chat-bubble"><%= m.content %></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="chat-suggestions" data-chat-suggestions>
+      <% suggestions.forEach((s) => { %><button type="button"><%= s %></button><% }) %>
+    </div>
+
+    <form class="chat-form" data-chat-form>
+      <label for="chat-input" class="sr-only">Câu hỏi của bạn</label>
+      <textarea id="chat-input" class="form-control" rows="1" maxlength="<%= maxMessage %>" placeholder="Nhập câu hỏi..." required></textarea>
+      <button type="submit" class="btn btn-primary">Gửi</button>
+    </form>
+  </div>
+</div>
+
+<script src="/js/chat.js" defer></script>
+<%- include('../partials/foot') %>

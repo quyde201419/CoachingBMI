@@ -1,0 +1,103 @@
+<%- include('../partials/head') %>
+<%# UC11 - Quản lý người dùng (Người 5) %>
+
+<div class="container page">
+  <div class="page-head">
+    <h1>Quản lý người dùng</h1>
+    <p>Tìm kiếm tài khoản, khóa hoặc mở khóa. Người bị khóa sẽ bị đăng xuất ngay và không đăng nhập lại được.</p>
+  </div>
+
+  <form class="card admin-filter" method="get" action="/admin/users" role="search">
+    <div class="form-group">
+      <label class="form-label" for="q">Tìm theo tên hoặc email</label>
+      <input class="form-control" type="search" id="q" name="q" value="<%= q %>" placeholder="Ví dụ: an@coachingbmi.local" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="role">Vai trò</label>
+      <select class="form-control" id="role" name="role">
+        <option value="">Tất cả</option>
+        <option value="user" <%= role === 'user' ? 'selected' : '' %>>Người dùng</option>
+        <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>Quản trị viên</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="status">Trạng thái</label>
+      <select class="form-control" id="status" name="status">
+        <option value="">Tất cả</option>
+        <option value="active" <%= status === 'active' ? 'selected' : '' %>>Đang hoạt động</option>
+        <option value="locked" <%= status === 'locked' ? 'selected' : '' %>>Đã khóa</option>
+      </select>
+    </div>
+    <div class="admin-filter-actions">
+      <button type="submit" class="btn btn-primary">Lọc</button>
+      <% if (q || role || status) { %><a href="/admin/users" class="btn btn-ghost">Xóa lọc</a><% } %>
+    </div>
+  </form>
+
+  <p class="text-muted admin-count">Tìm thấy <b><%= pager.total %></b> tài khoản</p>
+
+  <% if (!users.length) { %>
+    <div class="card"><p class="text-muted" style="margin: 0">Không có tài khoản nào phù hợp.</p></div>
+  <% } else { %>
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Người dùng</th>
+              <th>Vai trò</th>
+              <th>Đăng nhập</th>
+              <th>Mục tiêu</th>
+              <th class="text-right">Thực đơn</th>
+              <th class="text-right">Lượt chat</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th><span class="sr-only">Thao tác</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach((u) => { const isMe = u.id === currentUser.id; %>
+              <tr>
+                <td>
+                  <b class="admin-name"><%= u.full_name %><% if (isMe) { %> <small class="text-muted">(bạn)</small><% } %></b>
+                  <small class="text-muted"><%= u.email %></small>
+                </td>
+                <td><%= u.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %></td>
+                <td>
+                  <% if (u.has_password) { %><span class="pill-gray">Email</span><% } %>
+                  <% if (u.has_google) { %><span class="pill-gray">Google</span><% } %>
+                </td>
+                <td><%= u.goalLabel || (u.role === 'admin' ? '' : 'Chưa có hồ sơ') %></td>
+                <td class="text-right"><%= u.plan_count %></td>
+                <td class="text-right"><%= u.chat_count %></td>
+                <td><%= u.createdAt %></td>
+                <td>
+                  <% if (u.is_locked) { %><span class="pill-orange">Đã khóa</span>
+                  <% } else { %><span class="pill-green">Hoạt động</span><% } %>
+                </td>
+                <td class="text-right">
+                  <% if (u.role !== 'admin' && !isMe) { %>
+                    <% if (u.is_locked) { %>
+                      <form action="/admin/users/<%= u.id %>/unlock" method="post">
+                        <button type="submit" class="btn btn-outline btn-sm">Mở khóa</button>
+                      </form>
+                    <% } else { %>
+                      <form action="/admin/users/<%= u.id %>/lock" method="post"
+                        data-confirm="Khóa tài khoản <%= u.full_name %>? Người này sẽ bị đăng xuất ngay.">
+                        <button type="submit" class="btn btn-danger btn-sm">Khóa</button>
+                      </form>
+                    <% } %>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <%- include('_pager', { pager, baseUrl: '/admin/users', params: { q, role, status } }) %>
+  <% } %>
+</div>
+
+<script src="/js/admin.js"></script>
+<%- include('../partials/foot') %>

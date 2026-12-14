@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%# UC12 - Form thêm / sửa món ăn (Người 5) %>
+<%
+  const err = (k) => errors[k] ? 'is-invalid' : '';
+  const action = isNew ? '/admin/foods/new' : `/admin/foods/${food.id}/edit`;
+%>
+
+<div class="container page admin-narrow">
+  <a href="/admin/foods" class="back-link">&larr; Danh sách món ăn</a>
+  <div class="page-head">
+    <h1><%= isNew ? 'Thêm món ăn' : 'Sửa món ăn' %></h1>
+    <p>Số liệu tính cho <b>một khẩu phần</b>. Đạm, tinh bột, chất béo tính bằng gam.</p>
+  </div>
+
+  <div class="card">
+    <form action="<%= action %>" method="post" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="name">Tên món</label>
+        <input class="form-control <%= err('name') %>" id="name" name="name" value="<%= food.name %>" maxlength="100" required
+          placeholder="Ví dụ: Bún chả Hà Nội" autofocus />
+        <% if (errors.name) { %><div class="form-error"><%= errors.name %></div><% } %>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="serving_size">Khẩu phần</label>
+        <input class="form-control <%= err('serving_size') %>" id="serving_size" name="serving_size" value="<%= food.serving_size %>"
+          maxlength="50" required placeholder="Ví dụ: 1 tô (500g)" />
+        <% if (errors.serving_size) { %><div class="form-error"><%= errors.serving_size %></div><% } %>
+      </div>
+
+      <div class="admin-macro-grid">
+        <% [['calories', 'Calo (kcal)'], ['protein', 'Đạm (g)'], ['carbs', 'Tinh bột (g)'], ['fat', 'Chất béo (g)']].forEach(([k, label]) => { %>
+          <div class="form-group">
+            <label class="form-label" for="<%= k %>"><%= label %></label>
+            <input class="form-control <%= err(k) %>" id="<%= k %>" name="<%= k %>" value="<%= food[k] %>"
+              type="number" min="0" step="0.1" inputmode="decimal" <%= k === 'calories' ? 'required' : '' %> data-macro="<%= k %>" />
+            <% if (errors[k]) { %><div class="form-error"><%= errors[k] %></div><% } %>
+          </div>
+        <% }) %>
+      </div>
+      <p class="form-hint" data-macro-hint></p>
+
+      <div class="admin-form-actions">
+        <button type="submit" class="btn btn-primary"><%= isNew ? 'Thêm món' : 'Lưu thay đổi' %></button>
+        <a href="/admin/foods" class="btn btn-ghost">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+<%- include('../partials/foot') %>
