@@ -46,7 +46,6 @@
             <tr>
               <th>Người dùng</th>
               <th>Vai trò</th>
-              <th>Đăng nhập</th>
               <th>Mục tiêu</th>
               <th class="text-right">Thực đơn</th>
               <th class="text-right">Lượt chat</th>
@@ -63,10 +62,6 @@
                   <small class="text-muted"><%= u.email %></small>
                 </td>
                 <td><%= u.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %></td>
-                <td>
-                  <% if (u.has_password) { %><span class="pill-gray">Email</span><% } %>
-                  <% if (u.has_google) { %><span class="pill-gray">Google</span><% } %>
-                </td>
                 <td><%= u.goalLabel || (u.role === 'admin' ? '' : 'Chưa có hồ sơ') %></td>
                 <td class="text-right"><%= u.plan_count %></td>
                 <td class="text-right"><%= u.chat_count %></td>

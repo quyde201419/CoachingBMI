@@ -1,9 +1,7 @@
 // UC01 Đăng ký, UC02 Đăng nhập / Đăng xuất. Người phụ trách: Nhóm trưởng.
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { OAuth2Client } = require('google-auth-library');
 const db = require('../db');
-const config = require('../config');
 const { requireLogin, setFlash } = require('../middleware/auth');
 
 const router = express.Router();
@@ -97,11 +95,6 @@ router.post('/login', async (req, res) => {
   const values = { email, returnUrl: returnUrl || '' };
 
   const user = findByEmail.get(email);
-  if (user && !user.password_hash) {
-    return res.status(400).render('auth/login', {
-      title: 'Đăng nhập', values, error: 'Tài khoản này được tạo bằng Google. Hãy bấm "Đăng nhập với Google".',
-    });
-  }
   const ok = user && (await bcrypt.compare(password, user.password_hash));
   if (!ok) {
     return res.status(400).render('auth/login', {
@@ -116,75 +109,6 @@ router.post('/login', async (req, res) => {
 
   await signIn(req, user, remember);
   if (returnUrl) return res.redirect(returnUrl);
-  res.redirect(user.role === 'admin' ? '/admin' : '/');
-});
-
-// ---------- UC02: Đăng nhập bằng Google ----------
-// Nút "Sign in with Google" (Google Identity Services) gửi POST tới đây kèm:
-//   credential   : "vé" JWT do Google ký, chứa email, tên, ảnh đại diện
-//   g_csrf_token : chống giả mạo, phải trùng với cookie g_csrf_token
-// Server kiểm tra chữ ký của vé bằng Client ID (không cần Client secret).
-const googleClient = new OAuth2Client();
-const findByGoogleId = db.prepare('SELECT * FROM users WHERE google_id = ?');
-const linkGoogle = db.prepare('UPDATE users SET google_id = ? WHERE id = ?');
-const insertGoogleUser = db.prepare(
-  "INSERT INTO users (full_name, email, password_hash, google_id, role) VALUES (?, ?, '', ?, 'user')"
-);
-
-function readCookie(req, name) {
-  const pair = (req.headers.cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith(name + '='));
-  return pair ? decodeURIComponent(pair.slice(name.length + 1)) : null;
-}
-
-function googleFail(req, res, message) {
-  setFlash(req, 'error', message);
-  res.redirect('/auth/login');
-}
-
-router.post('/google', async (req, res) => {
-  if (!config.google.clientId) return googleFail(req, res, 'Chưa cấu hình GOOGLE_CLIENT_ID trong file .env.');
-
-  const csrfBody = req.body.g_csrf_token;
-  if (!csrfBody || csrfBody !== readCookie(req, 'g_csrf_token')) {
-    return googleFail(req, res, 'Yêu cầu đăng nhập Google không hợp lệ, vui lòng thử lại.');
-  }
-
-  let payload;
-  try {
-    const ticket = await googleClient.verifyIdToken({
-      idToken: req.body.credential,
-      audience: config.google.clientId,
-    });
-    payload = ticket.getPayload();
-  } catch (err) {
-    console.warn('[google] Vé đăng nhập không hợp lệ:', err.message);
-    return googleFail(req, res, 'Không xác thực được tài khoản Google, vui lòng thử lại.');
-  }
-
-  if (!payload.email || !payload.email_verified) {
-    return googleFail(req, res, 'Email Google của bạn chưa được xác minh.');
-  }
-
-  const email = payload.email.toLowerCase();
-  let user = findByGoogleId.get(payload.sub);
-  if (!user) {
-    user = findByEmail.get(email);
-    if (user) {
-      // Email đã đăng ký bằng mật khẩu trước đó -> liên kết thêm Google vào tài khoản đó
-      linkGoogle.run(payload.sub, user.id);
-    } else {
-      const name = (payload.name || email.split('@')[0]).slice(0, 100);
-      const info = insertGoogleUser.run(name, email, payload.sub);
-      user = { id: info.lastInsertRowid, role: 'user', is_locked: 0 };
-      setFlash(req, 'success', 'Tạo tài khoản bằng Google thành công! Hãy cập nhật hồ sơ sức khỏe để bắt đầu.');
-    }
-  }
-
-  if (user.is_locked) return googleFail(req, res, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
-
-  const flash = req.session.flash;
-  await signIn(req, user, true);
-  if (flash) req.session.flash = flash; // giữ thông báo sau khi đổi phiên
   res.redirect(user.role === 'admin' ? '/admin' : '/');
 });
 

@@ -31,13 +31,6 @@ app.use(
 app.use(loadFlash);
 app.use(loadUser);
 
-// Thông tin cho nút "Đăng nhập với Google" (views/partials/google-button.ejs)
-app.locals.googleClientId = config.google.clientId;
-app.use((req, res, next) => {
-  res.locals.googleLoginUri = `${req.protocol}://${req.get('host')}/auth/google`;
-  next();
-});
-
 // ---------- Routes: mỗi thành viên một file trong src/routes ----------
 app.use('/', require('./routes/index'));        // Nhóm trưởng
 app.use('/auth', require('./routes/auth'));     // Nhóm trưởng - UC01, UC02

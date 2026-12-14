@@ -124,7 +124,6 @@ router.get('/users', (req, res) => {
   const pager = paging(req.query, n);
   const users = db.prepare(`
     SELECT u.id, u.full_name, u.email, u.role, u.is_locked, u.created_at,
-           u.password_hash <> '' AS has_password, u.google_id IS NOT NULL AS has_google,
            hp.goal,
            (SELECT COUNT(*) FROM meal_plans mp WHERE mp.user_id = u.id) AS plan_count,
            (SELECT COUNT(*) FROM chat_messages cm WHERE cm.user_id = u.id AND cm.role = 'user') AS chat_count

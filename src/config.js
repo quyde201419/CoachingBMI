@@ -14,11 +14,6 @@ module.exports = {
     timeoutMs: 120000, // tạo thực đơn 7 ngày có thể mất vài chục giây
   },
 
-  // Đăng nhập bằng Google: chỉ cần Client ID (không cần Client secret). Để trống = ẩn nút Google.
-  google: {
-    clientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
-  },
-
   seedAdmin: {
     email: process.env.SEED_ADMIN_EMAIL || '',
     password: process.env.SEED_ADMIN_PASSWORD || '',

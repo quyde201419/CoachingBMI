@@ -22,8 +22,6 @@
         <div class="alert alert-error" style="margin: 0 0 20px"><span><%= error %></span></div>
       <% } %>
 
-      <%- include('../partials/google-button', { text: 'signin_with' }) %>
-
       <form action="/auth/login" method="post" novalidate>
         <input type="hidden" name="returnUrl" value="<%= values.returnUrl %>" />
         <div class="form-group">

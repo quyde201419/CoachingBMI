@@ -31,7 +31,6 @@ Mở file `.env` vừa tạo, điền:
 - `SESSION_SECRET`: gõ chuỗi lung tung bất kỳ.
 - `GEMINI_API_KEY`: **mỗi người tự tạo key riêng** (miễn phí), xem mục 2. Chưa có key thì web vẫn chạy, chỉ các chức năng AI báo lỗi.
 - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`: tự đặt tài khoản Admin cho máy mình.
-- `GOOGLE_CLIENT_ID`: xin nhóm trưởng (xem mục 2). Để trống thì chỉ đăng nhập bằng email.
 
 **Chạy web:**
 
@@ -67,14 +66,6 @@ Danh sách nằm trong `src/db/seed.js`. Ngoài ra mỗi máy còn có 1 Admin r
 3. Đăng nhập bằng tài khoản Admin → menu **Kiểm tra AI** để thử.
 
 ⚠️ **Không bao giờ** đưa API key vào code hay đẩy file `.env` lên GitHub (đã có `.gitignore` chặn sẵn).
-
-### Đăng nhập bằng Google
-
-- Dùng nút **Sign in with Google**, chỉ cần `GOOGLE_CLIENT_ID` (nhóm trưởng gửi), **không cần Client secret**.
-- Client ID do nhóm trưởng tạo trong Google Cloud (project CoachingBMI → Google Auth Platform → Clients). Origins đã khai báo: `http://localhost:3000` và `http://localhost`. **Phải chạy web ở cổng 3000** thì nút Google mới hoạt động.
-- App đang ở chế độ **Testing**: chỉ Gmail có trong danh sách *Audience → Test users* mới đăng nhập được. Muốn thêm Gmail thì nhắn nhóm trưởng.
-- Đăng nhập Google lần đầu sẽ tự tạo tài khoản. Nếu email đó đã đăng ký bằng mật khẩu thì tự liên kết vào tài khoản cũ (vẫn đăng nhập bằng mật khẩu được).
-- Nút Google không hiện: kiểm tra `GOOGLE_CLIENT_ID` trong `.env`, khởi động lại web, tắt trình chặn quảng cáo cho `localhost`.
 
 ## 3. Phân công
 

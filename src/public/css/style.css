@@ -270,13 +270,10 @@ img { max-width: 100%; }
 .auth-form .lead { color: var(--muted); margin-bottom: 26px; }
 .auth-switch { text-align: center; margin: 22px 0 0; color: var(--muted); }
 .auth-switch a { font-weight: 600; }
-.google-btn { display: flex; justify-content: center; min-height: 44px; }
 .pw-rules { list-style: none; margin: -4px 0 20px; padding: 12px 14px; border-radius: 10px; background: var(--bg-soft); display: grid; gap: 4px; font-size: .88rem; color: var(--muted); }
 .pw-rules li::before { content: "○"; display: inline-block; width: 1.3em; }
 .pw-rules li.ok { color: var(--primary-dark); font-weight: 600; }
 .pw-rules li.ok::before { content: "✓"; }
-.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--muted); font-size: .88rem; }
-.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
 /* ---------- Trang lỗi / đang phát triển ---------- */
 .empty-state { text-align: center; padding: 80px 20px 100px; max-width: 600px; margin: 0 auto; }

@@ -21,12 +21,5 @@ db.pragma('foreign_keys = ON');
 // Tạo bảng nếu chưa có
 db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
 
-// Nâng cấp CSDL cũ (tạo trước khi có đăng nhập Google) mà không cần reset-db
-const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
-if (!userColumns.includes('google_id')) {
-  db.exec('ALTER TABLE users ADD COLUMN google_id TEXT');
-}
-db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)');
-
 module.exports = db;
 module.exports.dbPath = dbPath;
