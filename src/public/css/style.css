@@ -341,6 +341,43 @@ img { max-width: 100%; }
    CSS RIÊNG TỪNG THÀNH VIÊN - thêm bên dưới, ghi chú tên mình
    ============================================================ */
 
+/* ---------- Người 4: Chat AI Agent (UC10), Đổi món (UC07) ---------- */
+.chat-page { max-width: 900px; }
+.chat-notice { margin: 0 0 20px; }
+.chat-box { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(680px, calc(100vh - 220px)); min-height: 440px; }
+.chat-log { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-soft); }
+.chat-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 80%; }
+.chat-msg.user { align-self: flex-end; align-items: flex-end; }
+.chat-bubble { padding: .7rem 1rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.user .chat-bubble { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+.chat-msg.typing .chat-bubble { color: var(--muted); }
+.chat-msg.error .chat-bubble { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.chat-msg.unsent .chat-bubble { opacity: .6; }
+.tool-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+.tool-log li::before { content: '✓'; color: var(--primary-dark); font-weight: 700; margin-right: 6px; }
+.tool-log li.fail::before { content: '✕'; color: var(--danger); }
+.tool-log b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px 0; }
+.chat-suggestions button { flex: none; font: inherit; font-size: .86rem; font-weight: 500; color: var(--text); background: #fff; border: 1px solid #d5dee2; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
+.chat-suggestions button:hover { border-color: var(--primary); color: var(--primary-dark); }
+.chat-form { display: flex; gap: 10px; align-items: flex-end; padding: 14px 24px 20px; }
+.chat-form textarea { resize: none; max-height: 160px; }
+.chat-form .btn { min-height: 50px; }
+
+.swap-dish { margin-top: 6px; }
+.swap-dish summary { display: inline-block; cursor: pointer; list-style: none; color: var(--primary-dark); font-weight: 600; font-size: .84rem; padding: 4px 0; }
+.swap-dish summary::-webkit-details-marker { display: none; }
+.swap-dish summary:hover { text-decoration: underline; }
+.swap-dish form { display: grid; gap: 8px; justify-items: start; margin-top: 6px; }
+.swap-dish .form-control { padding: .5rem .7rem; font-size: .88rem; }
+
+@media (max-width: 640px) {
+  .chat-log { padding: 16px; }
+  .chat-msg { max-width: 92%; }
+  .chat-suggestions { padding: 12px 16px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chat-form { padding: 12px 16px 16px; }
+}
+
 /* ---------- Người 3: Thực đơn (UC05, UC06, UC08) ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .text-right { text-align: right; }

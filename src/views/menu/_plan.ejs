@@ -55,6 +55,17 @@
             <div>
               <p><%= item.food_name %></p>
               <small><%= item.portion %></small>
+              <% if (!locals.isHistory) { %>
+                <%# UC07 Đổi món (Người 4): xử lý ở routes/chat.js %>
+                <details class="swap-dish">
+                  <summary aria-label="Đổi món <%= item.food_name %>">Đổi món</summary>
+                  <form action="/chat/swap/<%= item.id %>" method="post" data-loading="Đang đổi...">
+                    <input type="hidden" name="day" value="<%= day %>" />
+                    <input type="text" name="request" class="form-control" maxlength="200" placeholder="VD: món nước, ít dầu mỡ" aria-label="Mong muốn cho món mới (không bắt buộc)" />
+                    <button type="submit" class="btn btn-primary btn-sm">Đổi bằng AI</button>
+                  </form>
+                </details>
+              <% } %>
             </div>
             <div class="dish-nums">
               <b><%= Math.round(item.calories) %> kcal</b>
